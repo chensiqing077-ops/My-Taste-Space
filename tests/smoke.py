@@ -1,0 +1,57 @@
+"""Optional integration test. Run from repository root with a Playwright Chromium."""
+from playwright.sync_api import sync_playwright
+import os
+from pathlib import Path
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN'),args=['--enable-unsafe-swiftshader'])
+    page = browser.new_page(viewport={'width':1000,'height':760})
+    page.set_default_timeout(90000)
+    errors = []
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('console',lambda m:print(m.text[:150]) if m.type=='error' else None)
+    page.goto(os.getenv('APP_URL',Path('dist/index.html').resolve().as_uri()))
+    page.wait_for_function('!!window.MyTasteSpace')
+    page.wait_for_selector('#pins button')
+    page.wait_for_timeout(1800)
+    page.screenshot(path='dist/start.png')
+    print('room ready')
+    for key in ['books','movies','music','travel']:
+        page.evaluate('id=>MyTasteSpace.open(id)',key)
+        print(page.inner_text('h2'))
+        page.click('#close')
+    page.evaluate("""async()=>{
+        const store=MyTasteSpace.store
+        await store.create({module:'books',title:'沿河散步',note:'灯火落进水面，晚风翻过一页。',date:'2025-03-01',tags:['自然']})
+        await store.create({module:'travel',title:'京都',note:'沿着鸭川走到日落。',tags:['黄昏','河岸'],location:{lat:35.01,lon:135.77},date:'2025-04-02'})
+        await store.create({module:'movies',title:'窗外的小城',note:'喜欢片尾的长镜头。',image:window.sampleArt[7],date:'2025-06-11'})
+        const audio=await (await fetch(document.querySelector('audio').src)).blob()
+        await store.create({module:'music',title:'Bossa Antigua',note:'Kevin MacLeod',audio,date:'2025-07-16',tags:['咖啡','午后']})
+    }""")
+    page.reload()
+    page.wait_for_function("document.querySelectorAll('#pins .lit').length===5")
+    assert page.evaluate('async()=>(await MyTasteSpace.store.list()).length')==4
+    page.click('#annual')
+    page.locator('section select').select_option('2025')
+    page.get_by_text('生成九图',exact=True).click()
+    page.wait_for_selector('canvas.grid',timeout=180000)
+    with page.expect_download() as dl:
+        page.get_by_text('下载 PNG',exact=True).click()
+    dl.value.save_as('dist/annual.png')
+    print('grid exported')
+    for key in ['projector','room','books','music','movies','travel']:
+        with page.expect_download(timeout=90000) as shot:
+            page.evaluate("""async key=>{
+                const b=await MyTasteSpace.capture(key)
+                const a=document.createElement('a')
+                a.download=key+'.png';a.href=URL.createObjectURL(b);a.click()
+            }""",key)
+        shot.value.save_as('dist/'+key+'.png')
+        assert Path('dist/'+key+'.png').stat().st_size>5000
+    assert page.evaluate("async()=>(await MyTasteSpace.capture('room')).type")=='image/png'
+    page.click('#close')
+    page.set_viewport_size({'width':390,'height':820})
+    page.screenshot(path='dist/mobile.png')
+    assert page.evaluate('document.querySelector("header").scrollWidth<=innerWidth')
+    assert not errors,errors
+    print('PASS')

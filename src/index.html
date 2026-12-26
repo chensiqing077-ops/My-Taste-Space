@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1,viewport-fit=cover"
+  /><title>My Taste Space · 拾光室</title>
+  <style>
+    /*STYLES*/
+  </style>
+  <header>
+    <b class="logo">拾光室<em>My Taste Space</em></b>
+    <div>
+      <select id="sensitivity" aria-label="鼠标灵敏度">
+        <option value=".62">转向慢</option>
+        <option selected value="1">转向标准</option>
+        <option value="1.6">转向快</option></select
+      ><button id="theme" aria-expanded="false" aria-controls="palette">配色</button
+      ><button id="home">回到入口</button><button id="annual">年度九图</button
+      ><button id="all">我的收藏</button><button class="solid" id="add">＋ 收藏</button>
+    </div>
+  </header>
+  <aside id="palette" aria-label="房间配色">
+    <button id="undo" aria-label="取消预览">×</button><span id="schemeName"></span>
+    <h3>房间配色</h3>
+    <div id="presets"></div>
+    <small>选择整套风格，或单独搭配</small>
+    <div id="parts"></div>
+    <div class="actions">
+      <button id="revert">恢复默认</button><button id="keep" class="solid">保存搭配</button>
+    </div>
+  </aside>
+  <main>
+    <canvas id="view"></canvas>
+    <div id="pins"></div>
+    <div id="pad" aria-label="拖动摇杆行走">
+      <span>↑</span><span>›</span><span>↓</span><span>‹</span><i></i>
+    </div>
+    <div id="tip">正在布置房间…</div>
+    <nav></nav>
+    <button hidden id="sound">Ⅱ 暂停</button>
+  </main>
+  <dialog>
+    <button id="close" aria-label="关闭">×</button><small id="subtitle"></small>
+    <h2></h2>
+    <section></section>
+    <div id="err"></div>
+    <footer>收藏保存在本浏览器中。清除数据、切换浏览器或移动文件可能使记录无法访问，请保留原件。</footer>
+  </dialog>
+  <audio hidden id="player" src="MUSIC" preload="none"></audio>
+  <script>
+    window.models = MODELS
+    window.sampleArt = SAMPLEART
+  </script>
+  <script>
+    APP_CODE
+  </script>
+  <pre hidden>NOTICES</pre>
+</html>
