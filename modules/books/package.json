@@ -1,0 +1,38 @@
+{
+  "name": "bookshelf",
+  "private": true,
+  "version": "4.19.1",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "measure-covers": "tsx scripts/measure-covers.ts",
+    "prebuild": "npm run measure-covers"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/dm-serif-text": "^5.3.0",
+    "fflate": "^0.8.3",
+    "lucide-react": "^0.344.0",
+    "mediabunny": "^1.66.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "image-size": "^2.0.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.22.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

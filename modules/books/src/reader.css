@@ -1,0 +1,54 @@
+#root .in-athenaeum {
+  background: radial-gradient(ellipse at 27% 8%,#fffaf0, transparent 70%),#e7d7c3;
+  color:#45271b;
+}
+.in-athenaeum header {border-bottom:1px solid #8b685436;justify-content:center}
+.mast,.shelf-title,.shelf-title>div,.wine,.row,.upload span,.lookup,.lookup button {
+  display:flex; align-items:center;gap:10px
+}
+.mast {font:26px 'DM Serif Text',serif; color:#602722}
+.shelf-title,.row {justify-content:space-between}
+.shelf-title {margin-top:15px}
+.shelf-title h1,.book-form h2 {font:600 clamp(25px,3vw,38px) SimSun,serif;letter-spacing:.07em}
+.shelf-title span, .book-form small {font-size:13px;color:#806653}
+button {cursor:pointer}
+.wine {border-radius:30px;background:#742e2a;color:#fff9ed;font-size:15px;padding:12px 23px;transition:.25s}
+.wine:hover {background:#521c18;transform:translateY(-2px)}
+button:disabled {opacity:.55;cursor:default}
+.book-form {margin:auto;width:min(560px,94vw);max-height:92dvh;border:1px solid #b69b7f;border-radius:18px;color:#442d23;background:#fcf7ee;box-shadow:0 30px 95px #23120766}
+.book-form[open] {animation:enter .35s ease-out}
+.book-form::backdrop {background:#27140985;backdrop-filter:blur(6px)}
+.book-form form {padding:clamp(18px,4vw,34px);display:grid;gap:20px}
+.book-form h2 {font-size:26px}
+.book-form label,.reading h3 {display:block;font-size:14px;color:#754338}
+.book-form input:not([hidden]),.book-form textarea {display:block;width:100%;border:1px solid #d8c8b7;background:#fffcf6;padding:10px;border-radius:7px;outline-color:#8d4740;margin-top:7px;color:#38251a;font-size:16px}
+.fields {display:grid;grid-template-columns:27% 1fr;gap:20px}
+.fields label+label {margin-top:20px}
+.upload {cursor:pointer}
+.upload div,.upload img {width:100%;aspect-ratio:2/3;object-fit:contain;box-shadow:1px 4px 10px #38190830}
+.upload div {background:#405549;color:#f2dfb8;display:flex;gap:12px;align-items:center;justify-content:center;flex-direction:column;padding:8px;text-align:center;overflow:hidden;overflow-wrap:anywhere}
+.upload span {justify-content:center;margin-top:10px;font-size:13px;gap:4px}
+.lookup button {white-space:nowrap;gap:5px;margin-top:7px}
+.matches {display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:160px;overflow:auto}
+.matches button {display:flex;gap:10px;text-align:left;font-size:14px;padding:6px}
+.matches button:hover {background:#f2e7d7}
+.matches img {width:36px;object-fit:contain}
+.matches small {display:block}
+.book-form p:empty {display:none}
+.book-form p {font-size:14px;color:#924236}
+.reading p {white-space:pre-wrap;overflow-wrap:anywhere;font:18px/2 SimSun,serif;margin:14px 0 32px}
+#book-dialog-title {overflow-wrap:anywhere}
+.in-athenaeum [role=dialog]>div:first-child,.in-athenaeum [role=dialog] .overscroll-contain {background:#fcf6eb}
+.in-athenaeum .overscroll-contain {justify-content:safe center}
+@keyframes enter {from {opacity:0;transform:translateY(24px) scale(.97)}}
+@media(prefers-reduced-motion:no-preference) {
+  .vitsoe-book-wrapper {animation:enter .65s cubic-bezier(.16,.8,.26,1)}
+}
+@media(max-width:560px){
+ .shelf-title>div {display:block}
+ .wine {padding:10px 14px}
+ .fields{gap:12px}
+ .lookup button{font-size:13px}
+ .book-form form {gap:15px}
+ .book-form .upload span {font-size:12px}
+}

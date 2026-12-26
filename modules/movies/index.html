@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>私人放映室 · My Taste Space</title>
+<link rel="stylesheet" href="swiper-bundle.min.css">
+<link rel="stylesheet" href="cinema.css">
+</head>
+<body>
+<header>
+  <div class="brand"><i class="film"></i>My Taste Space</div>
+  <button class="pill" id="add"><span>＋</span> 添加电影</button>
+</header>
+<main>
+  <div class="swiper gallery-top"><div class="swiper-wrapper"></div></div>
+  <section class="details" aria-live="polite"></section>
+</main>
+<footer>
+  <div class="row"><h2>我的片单 <small id="count"></small></h2>
+    <nav><button id="prev" aria-label="上一部">←</button><button id="next" aria-label="下一部">→</button></nav>
+  </div>
+  <div class="swiper gallery-thumbs"><div class="swiper-wrapper"></div></div>
+</footer>
+<dialog>
+<form>
+  <div class="row"><h2 id="mode"></h2><button type="button" aria-label="关闭" id="close">×</button></div>
+  <div class="fields">
+    <label class="upload"><img alt="" hidden><span>上传海报</span><input type="file" accept="image/*" hidden></label>
+    <div class="meta">
+      <label>片名<input name="title" required maxlength="100" placeholder="电影名称"></label>
+      <label>原片名<input name="original" maxlength="120" placeholder="选填"></label>
+      <div class="row"><label>导演<input name="director" maxlength="90"></label><label>年份<input name="year" type="number" min="1880" max="2200"></label></div>
+    </div>
+  </div>
+  <label>观影感想<textarea rows="4" name="note" placeholder="哪一幕留在了你的记忆里？"></textarea></label>
+  <output></output>
+  <div class="row"><button type="button" id="remove">移出片单</button><button class="pill" id="save">保存</button></div>
+</form>
+</dialog>
+<script src="swiper-bundle.min.js"></script>
+<script src="cinema.js"></script>
+</body></html>
