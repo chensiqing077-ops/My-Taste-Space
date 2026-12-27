@@ -289,6 +289,7 @@ audio {
   transform-origin: left;
 }
 .film {
+  margin: 0;
   background: #261d19;
   padding: 12px;
   color: #fff7ea;
@@ -296,6 +297,48 @@ audio {
   border: 5px solid #483025;
   animation: down 0.65s;
   transform-origin: top;
+}
+.film figcaption {
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.book-cover {
+  margin: 0 auto 16px;
+  max-width: min(210px, 60%);
+  animation: lift-cover 480ms cubic-bezier(.2,.8,.2,1);
+}
+.collection-covers {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 5px 3px 10px;
+  margin: 12px 0;
+}
+.collection-covers button {
+  flex: 0 0 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.collection-covers .poster {
+  max-height: none;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+.collection-covers [aria-current='true'] {
+  outline: 2px solid #ac724b;
+  outline-offset: 2px;
+}
+@keyframes lift-cover {
+  from { opacity: 0; transform: translateY(12px) rotate(-2deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-cover { animation: none; }
 }
 .disc {
   height: 145px;
