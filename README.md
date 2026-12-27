@@ -15,19 +15,18 @@ npm start
 
 单击进入鼠标漫游，WASD 行走，移动鼠标环顾，单击光圈或按 E 互动，Esc 释放鼠标。手机拖动视角并用摇杆走动。空心加号直接新增，金色对勾打开已有收藏。底栏可以看示例。顶部选择配色、年度九图或我的收藏。书桌提供本地摘要和可选本机 AI 策展。
 
-## 模块和分工
+## 模块导航
 
-| 文件或目录 | 负责内容 | 建议分支 |
+日常开发以 `main` 为基线。从这里进入各模块源码。
+
+| 成员 | 目录或文件 | 负责内容 |
 |---|---|---|
-| src/room/ | 场景、相机、材质、模型、光圈和截图 | feature/room |
-| src/modules/books/ | 书架、书封、摘抄翻页 | feature/books |
-| src/modules/movies/ | 放映机、幕布、观影笔记 | feature/movies |
-| src/modules/music/ | 唱片机、唱片动画、本地音频 | feature/music |
-| src/modules/travel/ | 地球仪、城市坐标、旅行记录 | feature/travel |
-| src/modules/annual/ | 年度筛选、Canvas 排版和 PNG | feature/annual |
-| src/main.js、src/index.html、src/styles/ | 注册入口、通用表单、弹层、配色和扩展模块 | 整合负责人协调 |
-| src/shared/schema.js、src/modules/index.js | 数据兼容、校验、模块映射 | 接口变动先同步 |
-| assets/、licenses/、scripts/、tests/ | 素材、授权、构建与测试 | 按变更归属 |
+| A | [3D 房间](src/room/) | 场景、相机、材质、模型、光圈和截图 |
+| B | [书籍](src/modules/books/) · [电影](src/modules/movies/) | 书架、书封与摘抄翻页，放映机、幕布与观影笔记 |
+| C | [音乐](src/modules/music/) · [旅行](src/modules/travel/) | 唱片机、唱片动画与本地音频，地球仪、城市坐标与旅行记录 |
+| D | [年度九图](src/modules/annual/) | 年度筛选、Canvas 排版与 PNG 导出 |
+| 全组 | [页面入口](src/main.js) · [模块注册](src/modules/index.js) · [数据结构](src/shared/schema.js) | 通用表单和弹层、房间入口映射、数据校验与兼容 |
+| 全组 | [素材](assets/) · [全局样式](src/styles/) · [构建](scripts/) · [测试](tests/) | 按改动涉及的模块协作 |
 
 各模块实现 render(ctx)，统一读取 entry。通过 window.MyTasteSpace.store 读写收藏，capture 获取房间 PNG，annual 创建九图画布。请先阅读 [公共数据、模块签名、截图机位与视觉规范](docs/CONTRACT.md)。不要直接读取其他模块的私有 DOM 或绕过存储适配层。
 
@@ -48,4 +47,11 @@ npm start
 
 ## 来源与授权
 
-改编自 [Birthday Café Template](https://github.com/cesiqoo814-png/birthday-cafe-template)。保留原作者 [MIT 声明](LICENSE)、[素材说明](THIRD_PARTY_NOTICES.md) 和 [第三方许可](licenses/)。本项目调整了空间、交互、收藏方式和构建流程，模板示例仅用于演示。
+改编自 [Birthday Café Template](https://github.com/cesiqoo814-png/birthday-cafe-template)。本项目调整了空间、交互、收藏方式和构建流程，模板示例仅用于演示。 [项目 MIT 许可](LICENSE) · [素材来源与第三方许可](licenses/THIRD_PARTY_NOTICES.md)
+
+## 历史原型
+
+书架和私人放映室的早期独立网页保存在 `feature/media`。在 GitHub 文件页点击下载，再用浏览器打开 HTML。
+
+- [书籍原型 Books.html](https://github.com/chensiqing077-ops/My-Taste-Space/blob/feature/media/modules/books/Books.html)
+- [电影原型 Movies.html](https://github.com/chensiqing077-ops/My-Taste-Space/blob/feature/media/modules/movies/Movies.html)

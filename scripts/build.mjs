@@ -8,8 +8,9 @@ const uri = (path, type) => 'data:' + type + ';base64,' + read('assets/' + path)
 const licenses = () =>
   [
     'LICENSE',
-    'THIRD_PARTY_NOTICES.md',
+    'licenses/THIRD_PARTY_NOTICES.md',
     ...files('licenses')
+      .filter((f) => f !== 'THIRD_PARTY_NOTICES.md')
       .sort()
       .map((f) => 'licenses/' + f),
   ]

@@ -10,4 +10,4 @@
 | 2 | D，年度九图 | 接入四类收藏与房间截图，完成预览与 PNG 导出 | 中心为房间全景、四角为物件特写、四边为模块海报。验证空分类和跨年记录 |
 | 3 | 全组 | 从干净环境构建并跑通课程演示 | 从进入房间、添加收藏到导出九图全程可复现。选用有明确授权的演示素材 |
 
-书籍和电影的早期独立原型仍可在 [feature/media](https://github.com/chensiqing077-ops/My-Taste-Space/tree/feature/media/modules) 查看。主项目里的互动分别位于 `src/modules/books/` 和 `src/modules/movies/`，共用表单和存储由 `src/main.js` 维护。
+各模块源码和负责人的对应关系见 [README 的模块导航](../README.md#模块导航)。
