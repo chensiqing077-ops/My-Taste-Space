@@ -3,11 +3,11 @@ export default {
   label: '阅读',
   station: '书架',
   title: '书名',
-  note: '每行一段摘抄，翻页阅读',
+  note: '读后感或摘抄，每行一页',
   file: '书封（选填）',
   render({ entry, room, index, img, node, btn }) {
     room.pull(index)
-    if (entry.image) img(entry.image)
+    if (entry.image) img(entry.image, node('div', '', undefined, 'book-cover'))
     const lines = entry.note.split(/\n+/).filter(Boolean)
     const sheet = node('div'),
       bar = node('div')

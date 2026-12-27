@@ -116,7 +116,10 @@ async function save(batch, remove = false) {
     for (let v of batch) remove ? s.delete(v.id) : s.put(v)
   })
   items = items.filter((v) => !batch.some((b) => b.id === v.id))
-  if (!remove) items.unshift(...batch)
+  if (!remove) {
+    items.unshift(...batch)
+    items.sort((a, b) => b.time - a.time)
+  }
   sync()
 }
 async function picture(file) {
@@ -129,18 +132,21 @@ async function picture(file) {
   im.close()
   return c.toDataURL('image/jpeg', 0.91)
 }
-function add(i) {
-  show('添加收藏', 'NEW MEMORY')
-  let sel = node('select')
-  sel.setAttribute('aria-label', '分类')
-  types.slice(0, 5).forEach((v) => node('option', v, sel))
-  sel.selectedIndex = i
-  sel.onchange = () => add(sel.selectedIndex)
+function add(i, existing = null) {
+  show(existing ? '编辑收藏' : '添加收藏', subs[i])
+  if (!existing) {
+    let sel = node('select')
+    sel.setAttribute('aria-label', '分类')
+    types.slice(0, 5).forEach((v) => node('option', v, sel))
+    sel.selectedIndex = i
+    sel.onchange = () => add(sel.selectedIndex)
+  }
   let f = node('form'),
     title = field(f, head[i]),
     kind,
     file
   title.maxLength = 100
+  title.value = existing?.title ?? ''
   if (i === 4) {
     kind = node('select', '', f)
     ;['照片', '票根', '明信片'].forEach((v) => node('option', v, kind))
@@ -148,24 +154,27 @@ function add(i) {
   const fields = modules[i]?.fields?.({ form: f, title, node, field })
   node('small', '收藏日期 · 用于年度九图', f)
   const date = field(f, '收藏日期', 'input', 'date')
-  date.value = localDate()
+  date.value = existing?.date ?? localDate()
   date.required = true
   let note = field(f, modules[i]?.note || '照片背后的小事', 'textarea')
   let tags = field(f, '审美关键词，逗号分隔（选填）')
-  node('small', modules[i]?.file || '选择图片，可多选', f)
+  note.value = existing?.text ?? ''
+  tags.value = existing?.tags ?? ''
+  node('small', existing?.photo ? '选择新图片可替换当前图片' : modules[i]?.file || '选择图片，可多选', f)
   file = field(f, '选择文件', 'input', 'file')
   file.accept = i === 1 ? 'audio/*' : 'image/*'
   file.multiple = i === 4
-  let submit = node('button', '存入房间', f, 'solid')
+  const submitLabel = existing ? '保存修改' : '存入房间'
+  let submit = node('button', submitLabel, f, 'solid')
   submit.type = 'submit'
-  btn('取消', () => open(i), f)
+  btn('取消', () => open(i, existing ? list(i).findIndex((v) => v.id === existing.id) : 0), f)
   f.onsubmit = async (e) => {
     e.preventDefault()
     error('')
     let files = Array.from(file.files),
       name = title.value.trim()
     if (!name && i !== 1 && i !== 4) return error('请填写' + head[i])
-    if ([1, 2, 4].includes(i) && !files.length) return error('请先选择文件。')
+    if ([1, 2, 4].includes(i) && !files.length && !existing?.photo) return error('请先选择文件。')
     if (i === 0 && !note.value.trim()) return error('请至少写下一段摘抄。')
     submit.disabled = true
     submit.textContent = '正在保存…'
@@ -174,15 +183,16 @@ function add(i) {
         time = Date.now()
       for (let a of files.length ? files : [null]) {
         let v = {
-          id: time + '-' + Math.random(),
+          id: existing?.id ?? time + '-' + Math.random(),
           type: i,
           title: name || a.name.replace(/\.[^.]*$/, ''),
           text: note.value.trim(),
           tags: tags.value.trim(),
-          time: time - batch.length,
+          time: existing?.time ?? time - batch.length,
         }
         if (a && i === 1) v.audio = a
         else if (a) v.photo = await picture(a)
+        else if (existing?.photo) v.photo = existing.photo
         if (kind) v.kind = kind.value
         v.date = date.value
         if (fields) Object.assign(v, fields().location)
@@ -190,14 +200,14 @@ function add(i) {
       }
       await save(batch)
       if (f.isConnected) {
-        open(i)
+        open(i, existing ? list(i).findIndex((v) => v.id === existing.id) : 0)
         $('#subtitle').textContent = '已存入 · ' + S.names[i] + '已点亮'
       }
     } catch (e) {
       error(e.name === 'InvalidStateError' ? '无法读取图片，请试试 JPG 或 PNG。' : e.message)
     } finally {
       submit.disabled = false
-      submit.textContent = '存入房间'
+      submit.textContent = submitLabel
     }
   }
 }
@@ -234,7 +244,8 @@ function open(i, n = 0) {
   if (!data.length) data = [samples[i]]
   idx = ((idx % data.length) + data.length) % data.length
   let v = data[idx]
-  if (data.length > 1) {
+  const hasCoverGallery = i === 0 || i === 2
+  if (data.length > 1 && !hasCoverGallery) {
     let sel = node('select')
     sel.setAttribute('aria-label', '选择收藏')
     data.forEach((x, j) => node('option', j + 1 + ' · ' + x.title, sel))
@@ -251,6 +262,23 @@ function open(i, n = 0) {
     node('p', v.text)
   }
   if (v.tags) node('p', v.tags, panel, 'muted')
+  if (hasCoverGallery && data.length > 1) {
+    const gallery = node('div', '', panel, 'collection-covers')
+    gallery.setAttribute('aria-label', '选择收藏')
+    data.forEach((item, j) => {
+      const cover = btn('', () => {
+        const scrollLeft = gallery.scrollLeft
+        open(i, j)
+        const nextGallery = panel.querySelector('.collection-covers')
+        nextGallery.scrollLeft = scrollLeft
+        nextGallery.querySelector('[aria-current="true"]').focus({ preventScroll: true })
+      }, gallery)
+      cover.setAttribute('aria-label', item.title)
+      if (j === idx) cover.setAttribute('aria-current', 'true')
+      if (item.photo) img(item.photo, cover)
+      node('span', item.title, cover)
+    })
+  }
   if (data.length > 1) {
     let row = node('div')
     btn('← 上一件', () => open(i, idx - 1), row)
@@ -265,6 +293,7 @@ function open(i, n = 0) {
     )
   }
   btn('＋ 添加' + types[i] + '收藏', () => add(i), panel, 'solid')
+  if (v.id && hasCoverGallery) btn('编辑', () => add(i, v))
   if (v.id)
     btn('移除', async () => {
       if (!confirm('移除这条收藏？')) return

@@ -33,6 +33,8 @@ npm start
 
 ## 分支与整合
 
+当前交付顺序和验收项见 [小组后续推进安排](docs/NEXT-STEPS.md)。
+
 1. 从最新 main 建立个人分支。例如 git switch main、git pull --ff-only、git switch -c feature/books。若分支已存在，直接切换并同步。房间后续使用 feature/room。
 2. 按模块修改，小步提交。PR 写明接口变化、启动步骤、测试结果、界面截图与素材授权。保持 package-lock.json 与依赖一致，排除 node_modules、dist、密钥和个人数据。
 3. 合并前运行 npm run check，先合入共享接口，再逐个合并四个收藏模块，最后接入年度九图。整合负责人解决冲突并逐个验证读写、刷新、删除、光圈、配色及截图。避免强推 main。

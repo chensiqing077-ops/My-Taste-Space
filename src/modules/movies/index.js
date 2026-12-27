@@ -7,8 +7,8 @@ export default {
   file: '电影海报',
   render({ entry, room, img, node, panel }) {
     room.project(entry.image)
-    let div = node('div', '', panel, 'film')
+    const div = node('figure', '', panel, 'film')
     img(entry.image, div)
-    node('p', entry.note, div)
+    if (entry.note) node('figcaption', entry.note, div)
   },
 }
