@@ -90,7 +90,7 @@ async function curate(groups) {
   }
 }
 
-export function renderAnnual({ panel, items, capture, node, btn, error, store }) {
+export function renderAnnual({ panel, items, capture, node, btn, error, store, openLetterExport }) {
   const root = node('div', '', panel, 'recap')
   const left = node('div', '', root, 'recap-left')
   const preview = node('div', '', left, 'recap-preview')
@@ -100,6 +100,7 @@ export function renderAnnual({ panel, items, capture, node, btn, error, store })
   const controls = node('div', '', root, 'recap-controls')
   const top = node('div', '', controls, 'recap-actions')
   const year = node('select', '', top)
+  btn('文本导出与分析  ↗', () => openLetterExport(year.value), controls, 'letter-link')
   year.setAttribute('aria-label', '年度')
   btn('生成九图', () => refresh(true), top, 'solid')
   const demo = btn(

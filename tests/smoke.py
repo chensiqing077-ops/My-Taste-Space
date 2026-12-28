@@ -16,11 +16,29 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1800)
     page.screenshot(path='dist/start.png')
     print('room ready')
+    def pin_positions():
+        return page.locator('#pins button').evaluate_all('bs=>bs.map(b=>[b.offsetLeft,b.offsetTop])')
+    before = pin_positions()
+    page.keyboard.down('w')
+    page.wait_for_timeout(450)
+    page.keyboard.up('w')
+    assert pin_positions() != before, 'W must move the camera from the entrance'
+    page.click('#home')
+    page.wait_for_timeout(1200)
+    pad = page.locator('#pad').bounding_box()
+    page.mouse.move(pad['x']+pad['width']/2, pad['y']+12)
+    page.mouse.down()
+    page.wait_for_timeout(450)
+    page.mouse.up()
+    assert pin_positions() != before, 'Joystick must move from the entrance'
+    page.click('#home')
+    page.wait_for_timeout(1200)
     pins = page.locator('#pins button')
     assert pins.count() == 4
     for i, title in enumerate(['书架','唱片机','放映机','旅行手账']):
         pins.nth(i).click()
-        assert page.inner_text('h2').startswith(title)
+        assert page.locator('h2').text_content().startswith(title)
+        assert page.locator('dialog').evaluate('d=>d.offsetWidth===innerWidth && d.offsetHeight===innerHeight')
         assert page.evaluate("document.activeElement.id === 'close'")
         if i in (0, 2):
             media = page.frame_locator('.media-view')

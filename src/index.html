@@ -3,22 +3,28 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width,initial-scale=1,viewport-fit=cover"
-  /><title>My Taste Space · 拾光室</title>
+  /><title>My Taste Space</title>
   <style>
     /*STYLES*/
   </style>
   <header>
-    <b class="logo">拾光室<em>My Taste Space</em></b>
-    <div>
-      <select id="sensitivity" aria-label="鼠标灵敏度">
-        <option value=".62">转向慢</option>
-        <option selected value="1">转向标准</option>
-        <option value="1.6">转向快</option></select
-      ><button id="theme" aria-expanded="false" aria-controls="palette">配色</button
-      ><button id="home">回到入口</button><span id="progress" role="status">已点亮 0 / 4</span><button class="solid" id="annual">生成年度九图</button
-      ><button id="all">我的收藏</button><button class="solid" id="add">＋ 收藏</button>
+    <b class="logo"><i aria-hidden="true">✦</i> My Taste Space</b>
+    <div class="toolbar">
+      <span id="progress" role="status">已点亮 0 / 4</span>
+      <button id="annual" aria-label="生成年度九图"><i aria-hidden="true"></i>年度九图</button>
+      <button id="menu" aria-label="房间菜单" aria-expanded="false" aria-controls="tools"><i></i></button>
     </div>
   </header>
+  <aside id="tools" hidden>
+    <button id="all">我的收藏</button><button id="letters">文本导出与分析</button>
+    <nav aria-label="房间入口"></nav>
+    <button id="theme" aria-expanded="false" aria-controls="palette">房间配色</button>
+    <select id="sensitivity" aria-label="鼠标灵敏度">
+      <option value=".62">转向慢</option>
+      <option selected value="1">转向标准</option>
+      <option value="1.6">转向快</option>
+    </select>
+  </aside>
   <aside id="palette" aria-label="房间配色">
     <button id="undo" aria-label="取消预览">×</button><span id="schemeName"></span>
     <h3>房间配色</h3>
@@ -36,7 +42,9 @@
       <span>↑</span><span>›</span><span>↓</span><span>‹</span><i></i>
     </div>
     <div id="tip">正在布置房间…</div>
-    <nav></nav>
+    <button id="home" title="回到入口" aria-label="回到入口">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg>
+    </button>
     <button hidden id="sound">Ⅱ 暂停</button>
   </main>
   <dialog aria-labelledby="module-title">

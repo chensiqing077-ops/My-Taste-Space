@@ -4,7 +4,7 @@ import { landscape } from './room/textures.js'
 import { modules } from './modules/index.js'
 import { keys, record, toRow, localDate } from './shared/schema.js'
 import { annual, renderAnnual } from './modules/annual/index.js'
-import { letterData, asDataUrl } from './shared/letter-export.js'
+import { letterData, asDataUrl, letterText, readLetter, textThemes } from './shared/letter-export.js'
 const $ = (s) => document.querySelector(s),
   dialog = $('dialog'),
   panel = $('section'),
@@ -14,7 +14,6 @@ let db,
   items = [],
   track,
   objectURL,
-  category = 0,
   idx = 0,
   aiText = '',
   version = 0
@@ -225,6 +224,10 @@ function add(i, existing = null, draft = null) {
       if (f.isConnected) {
         open(i, existing ? list(i).findIndex((v) => v.id === existing.id) : 0)
         $('#subtitle').textContent = '已存入 · ' + S.names[i] + '已点亮'
+        if (i === 1) {
+          const notice = node('output', '已存入 · 唱片机已点亮', panel, 'media-notice')
+          setTimeout(() => notice.remove(), 2200)
+        }
       }
     } catch (e) {
       error(e.name === 'InvalidStateError' ? '无法读取图片，请试试 JPG 或 PNG。' : e.message)
@@ -288,6 +291,9 @@ function mountJournal() {
           if (child.origin !== window.origin || child.parent !== window) throw Error('手账来源不匹配')
           const bridge = child.TravelJournal
           await bridge.ready
+          const style = child.document.createElement('style')
+          style.textContent = '#minimal{right:62px!important;width:auto!important} @media(max-width:430px){#minimal #back{font-size:14px}#minimal button{width:30px;height:30px}}'
+          child.document.head.append(style)
           api = bridge
           api.on('entrieschange', () => {
             if (journal.contentWindow === child && child.origin === window.origin) reconcile()
@@ -311,7 +317,6 @@ function escapeFrame(e) {
   }
 }
 async function travel(entry, create = false) {
-  category = 3
   show('旅行手账', '2026 · 内含 5 条示例，新增足迹可点亮')
   const screen = version
   const old = list(3).filter(v => !isJournal(v))
@@ -382,19 +387,45 @@ async function mountMedia(i, selected, add) {
   frame.srcdoc = module.view
 }
 
+function musicView(index) {
+  const records = list(1)
+  const item = records[index] || samples[1]
+  modules[1].render({
+    entry: record(item.id ? item : { ...item, id:'sample', type:1, time:0 }),
+    index, panel, node, records, play: music, collect: draft => add(1, null, draft),
+  })
+  const frame = panel.querySelector('.music-shelf')
+  frame.onload = () => frame.contentWindow.addEventListener('keydown', e => {
+    if (!frame.contentDocument.querySelector('dialog[open]')) escapeFrame(e)
+  }, true)
+  const actions = node('div', '', panel, 'music-actions')
+  btn('＋ 添加音乐收藏', () => add(1), actions, 'solid')
+  if (!records.length) return
+  const select = node('select', '', actions)
+  select.setAttribute('aria-label', '选择音乐收藏')
+  records.forEach(v => node('option', v.title, select))
+  select.selectedIndex = index
+  select.onchange = () => open(1, select.selectedIndex)
+  btn('编辑', () => add(1, item), actions)
+  btn('移除', async () => {
+    if (!confirm('移除这条收藏？')) return
+    try { await store.remove(item.id); open(1) } catch (e) { error(e.message) }
+  }, actions)
+}
+
 function open(i, n, create = false) {
   if (i === 3) {
     const entry = list(3)[n]
     if (!entry || isJournal(entry)) return travel(entry)
   }
   n ??= 0
-  category = i
   idx = n
   show((modules[i]?.station || S.names[i]) + ' · ' + types[i], subs[i])
   if (modules[i]?.view) return mountMedia(i, list(i)[n]?.id, create)
   if (i === 5) return curate()
+  if (i === 1) return musicView(n)
   let data = list(i)
-  if (i === 1 && data.length) data.push(samples[1])
+
   if (!data.length) data = [samples[i]]
   idx = ((idx % data.length) + data.length) % data.length
   let v = data[idx]
@@ -409,8 +440,6 @@ function open(i, n, create = false) {
   if (modules[i]) {
     const entry = record(v.id ? v : { ...v, id: 'sample', type: i, time: 0 })
     modules[i].render({ entry, index: idx, panel, img, btn, node, room: S, play: (item = v) => music(item), records: list(i), collect: draft => add(i, null, draft) })
-    const shelf = panel.querySelector('.music-shelf')
-    if (shelf) shelf.onload = () => shelf.contentWindow.addEventListener('keydown', escapeFrame, true)
   } else {
     node('p', v.kind + ' · 墙上展示最近 15 件', panel, 'muted')
     img(v.photo)
@@ -422,11 +451,7 @@ function open(i, n, create = false) {
     btn('← 上一件', () => open(i, idx - 1), row)
     btn(
       ['抽下一本', '切换唱片', '更换海报', '下一座城市', '下一件'][i] + ' →',
-      () => {
-        let was = i === 1 && !player.paused
-        open(i, idx + 1)
-        if (was) player.play().catch(() => {})
-      },
+      () => open(i, idx + 1),
       row,
     )
   }
@@ -445,7 +470,7 @@ function open(i, n, create = false) {
 }
 function overview() {
   show('我的收藏', 'COLLECTIONS')
-  btn('导出拾光', openLetterExport, panel, 'solid')
+  btn('文本导出与分析', () => openLetterExport(), panel, 'solid')
   for (let i = 0; i < 5; i++) {
     let a = node('article')
     let data = list(i)
@@ -563,7 +588,25 @@ $('#all').onclick = async () => {
   await ready
   overview()
 }
-$('#add').onclick = () => add(category === 5 ? 0 : category)
+const tools = $('#tools')
+function menu(visible) {
+  tools.hidden = !visible
+  $('#menu').setAttribute('aria-expanded', String(visible))
+}
+$('#menu').onclick = () => menu(tools.hidden)
+$('#letters').onclick = () => openLetterExport()
+document.addEventListener('pointerdown', e => {
+  if (!tools.contains(e.target) && !$('#menu').contains(e.target)) menu(false)
+})
+tools.addEventListener('click', e => {
+  if (e.target.closest('button')) menu(false)
+})
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !tools.hidden) {
+    menu(false)
+    $('#menu').focus()
+  }
+})
 $('#close').onclick = () => dialog.close()
 dialog.onclose = () => {
   if (dialog.open) return
@@ -730,10 +773,20 @@ const store = {
     return true
   },
 }
-async function openLetterExport() {
+function downloadText(text, filename, mime = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type:mime + ';charset=utf-8' }))
+  const link = node('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+
+async function openLetterExport(initialYear = '') {
   const records = await store.list()
-  show('导出拾光', 'MY TASTE SPACE / ROOM LETTER')
-  node('p', '把收藏交给「拾光室来信」时，可以一并带上图片和房间全景。JSON 也会包含标题、收藏日期、标签和手记。')
+  show('文本导出与分析', 'MY TASTE SPACE / EXPORT')
+  node('p', '按年份整理收藏原文，下载后可继续分析。图片和全景仅用于 JSON 文件。')
   const yearLabel = node('label', '收藏年份')
   const year = node('select', '', yearLabel)
   year.setAttribute('aria-label', '收藏年份')
@@ -741,6 +794,61 @@ async function openLetterExport() {
   for (const value of [...new Set(records.map((item) => item.date.slice(0, 4)))].sort().reverse()) {
     node('option', value, year).value = value
   }
+  if (initialYear) {
+    if (![...year.options].some(o => o.value === initialYear)) node('option', initialYear, year)
+    year.value = initialYear
+  }
+  const actions = node('div', '', panel, 'export-actions')
+  const review = node('div', '', panel, 'review')
+  const source = node('textarea', '', review)
+  source.setAttribute('aria-label', '待分析文本')
+  source.placeholder = '可以直接粘贴手记，也可以读取 TXT 或来信 JSON。'
+  const result = node('div', '', review)
+  result.setAttribute('aria-live','polite')
+  const load = node('input', '', review)
+  load.type = 'file'
+  load.accept = '.json,.txt'
+  load.hidden = true
+  load.onchange = async () => {
+    const file = load.files[0]
+    if (!file) return
+    try {
+      const content = readLetter(await file.text(), /\.json$/i.test(file.name))
+      source.value = content
+      txt.disabled = !content.trim()
+      analyze()
+    } catch {
+      result.textContent = '读取失败，请选择纯文本或从此处导出的来信 JSON。'
+    } finally { load.value = '' }
+  }
+  function analyze() {
+    const text = source.value.trim()
+    result.replaceChildren()
+    if (!text) { result.textContent = '请先添加收藏、粘贴文字或读取文件。'; return }
+    const themes = textThemes(text)
+    node('h3', '原文关键词', result)
+    node('small', '数字为出现该词的行数。点击关键词回看原文。', result)
+    const chips = node('div', '', result, 'export-actions')
+    const excerpt = node('div', '', result, 'paper')
+    function quote(lines, index) {
+      excerpt.textContent = lines.join('\n')
+      Array.from(chips.children).forEach((chip, i) => chip.setAttribute('aria-pressed', String(i === index)))
+    }
+    themes.forEach(([word, lines], i) => btn(word + ' · ' + lines.length, () => quote(lines, i), chips))
+    quote(themes[0]?.[1] || [text], 0)
+  }
+  function fillText() {
+    const entries = letterData(records, {year:year.value, images:false}).entries
+    source.value = letterText(entries)
+    result.replaceChildren()
+  }
+  const txt = btn('下载 TXT', () => downloadText(source.value, 'my-taste-space-' + (year.value || 'all') + '.txt'), actions, 'solid')
+  btn('读取 TXT / JSON', () => load.click(), actions)
+  btn('重新分析', analyze, actions)
+  btn('还原收藏原文', () => { fillText(); countMatches() }, actions)
+  source.oninput = () => { result.replaceChildren(); txt.disabled = !source.value.trim() }
+  node('small', '文本编辑与分词分析只在本机进行，不改写收藏。JSON 始终导出所选年份的原始收藏。', review)
+  node('h3', '来信素材', panel)
   function checkbox(label, checked) {
     const row = node('label', '', panel, 'letter-option')
     const input = node('input', '', row)
@@ -757,6 +865,7 @@ async function openLetterExport() {
     const count = records.filter((item) => !year.value || item.date.startsWith(year.value + '-')).length
     summary.textContent = count ? '将导出 ' + count + ' 条收藏。分享前可检查手记和图片。' : '当前没有个人收藏。添加收藏后即可导出。'
     download.disabled = !count
+    txt.disabled = !source.value.trim()
   }
   const download = btn('下载来信素材 JSON', async () => {
     const selectedYear = year.value
@@ -779,13 +888,7 @@ async function openLetterExport() {
       }
       if (screen !== version || !dialog.open) return
       const payload = letterData(records, { year: selectedYear, images: includeImages, room: snapshot })
-      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }))
-      const link = node('a', '', panel)
-      link.href = url
-      link.download = 'room-letter-' + (selectedYear || 'all') + '.json'
-      link.click()
-      link.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 30000)
+      downloadText(JSON.stringify(payload, null, 2), 'room-letter-' + (selectedYear || 'all') + '.json', 'application/json')
     } catch (e) {
       if (screen === version && dialog.open) error(e.message)
     } finally {
@@ -793,14 +896,17 @@ async function openLetterExport() {
       countMatches()
     }
   }, panel, 'solid')
-  year.onchange = countMatches
+  year.onchange = () => { fillText(); countMatches() }
+  fillText()
   countMatches()
+  btn('返回年度九图', openAnnual)
+  btn('查看本机策展', () => open(5))
 }
 async function openAnnual() {
   await ready
   await reconcile()
   show('年度九图', 'MY TASTE SPACE / ANNUAL')
-  disposeAnnual = renderAnnual({ panel, store, items: items.map(record), capture: S.capture, node, btn, error })
+  disposeAnnual = renderAnnual({ panel, store, openLetterExport, items: items.map(record), capture: S.capture, node, btn, error })
 }
 $('#annual').onclick = openAnnual
 window.MyTasteSpace = Object.freeze({

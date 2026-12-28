@@ -166,17 +166,18 @@ function build() {
   let fill = new T.DirectionalLight(0xffefd9, 1.1)
   fill.position.set(4, 4, 5)
   scene.add(fill)
+  const ceiling = 5.25
   walls = plaster()
   for (let a of [-1, 1]) {
-    box(0, 2.15, a * 4.08, 10.3, 4.3, 0.16, walls).castShadow = false
-    box(5.08 * a, 2.15, 0, 0.16, 4.3, 8.2, walls).castShadow = false
-    for (let y of [0.14, 4.14, 4.27]) {
+    box(0, ceiling / 2, a * 4.08, 10.3, ceiling, 0.16, walls).castShadow = false
+    box(5.08 * a, ceiling / 2, 0, 0.16, ceiling, 8.2, walls).castShadow = false
+    for (let y of [0.14, ceiling - 0.16, ceiling - 0.03]) {
       box(0, y, a * 3.95, 10, 0.15, 0.1, walnut)
       box(4.95 * a, y, 0, 0.1, 0.15, 8, walnut)
     }
   }
-  box(0, 4.34, 0, 10, 0.08, 8, 0xf4dfbd).castShadow = false
-  for (let z of [-3.1, -0.6, 1.9]) box(0, 4.2, z, 10, 0.2, 0.18, dark)
+  box(0, ceiling + 0.04, 0, 10, 0.08, 8, 0xf4dfbd).castShadow = false
+  for (let z of [-3.1, -0.6, 1.9]) box(0, ceiling - 0.1, z, 10, 0.2, 0.18, dark)
   boards = ['#815135', '#75442c', '#926044', '#805139'].map(wood)
   for (let j = 0; j < 25; j++) {
     let x = -5
@@ -198,20 +199,20 @@ function build() {
   plane(4.87, 2.18, 1.2, 4.5, 4.1, sunlight, null, -Math.PI / 2)
   // Tall window
   let cx = 0.56
-  box(cx, 2.35, -3.95, 2.31, 3.39, 0.11, dark)
-  plane(cx, 2.35, -3.868, 2.12, 3.2, basic(windowView()))
-  for (let i = -2; i <= 2; i++) box(cx + i * 0.53, 2.35, -3.83, 0.045, 3.25, 0.07, walnut)
-  for (let i = -2; i <= 2; i++) box(cx, 2.35 + i * 0.8, -3.82, 2.18, 0.05, 0.08, walnut)
+  box(cx, 2.75, -3.95, 2.31, 4.19, 0.11, dark)
+  plane(cx, 2.75, -3.868, 2.12, 4.0, basic(windowView()))
+  for (let i = -2; i <= 2; i++) box(cx + i * 0.53, 2.75, -3.83, 0.045, 4.05, 0.07, walnut)
+  for (let i = -2; i <= 2; i++) box(cx, 2.75 + i, -3.82, 2.18, 0.05, 0.08, walnut)
   box(cx, 0.72, -3.77, 2.49, 0.12, 0.43, oak)
-  cyl(cx, 4, -3.64, 0.033, 2.92, dark).rotation.z = Math.PI / 2
+  cyl(cx, 4.8, -3.64, 0.033, 2.92, dark).rotation.z = Math.PI / 2
   for (let a of [-1, 1])
     for (let i = 0; i < 6; i++)
       cyl(
         cx + a * (0.91 + i * 0.075),
-        2.13,
+        2.53,
         -3.65 + 0.03 * (i % 2),
         0.077,
-        3.69,
+        4.49,
         i % 2 ? 0xe3c19a : 0xffdfb3,
         undefined,
         0.05,
@@ -322,7 +323,7 @@ function build() {
   for (let j = 0; j < 10; j++) cyl(2.42 + j * 0.047, 0.29, -0.79, 0.008, 0.15, paper, 2)
   box(3.53, 3.87, -0.61, 0.62, 0.31, 0.55, ink, 2, 0.064)
   cyl(3.53, 3.86, -0.94, 0.103, 0.15, 0xaac4bf, 2).rotation.x = 1.57
-  cyl(3.53, 4.09, -0.61, 0.042, 0.32, ink, 2)
+  cyl(3.53, (ceiling + 3.93) / 2, -0.61, 0.042, ceiling - 3.93, ink, 2)
   cyl(3.53, 3.86, -1.026, 0.114, 0.04, gold, 2).rotation.x = 1.57
   cyl(3.53, 3.86, -1.054, 0.091, 0.03, new T.MeshBasicMaterial({ color: 0xffeec8 }), 2).rotation.x = 1.57
   for (let i = 0; i < 8; i++) box(3.53, 3.78 + i * 0.025, -0.324, 0.41, 0.011, 0.012, 0x63513d, 2)
@@ -445,7 +446,8 @@ const stops = [
   [1.48, 1.83, 0.23],
   [1.12, 1.85, 2.91],
 ]
-let home = [-2, 2.25, 3.57, 0.31, -0.03],
+// Start in the clear aisle, with room to step backwards before hitting the door.
+let home = [-1.37, 2.22, 3.12, 0.255, 0.025],
   pose = home.slice(),
   keys = {},
   stick = [0, 0],
@@ -603,7 +605,7 @@ function bindMouse(visit) {
     pick(((e.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2)
   }
   window.onkeydown = (e) => {
-    if ($('#palette').classList.contains('visible') || modal.open || e.ctrlKey || e.metaKey || e.altKey)
+    if (e.target.closest?.('input,select,textarea') || $('#palette').classList.contains('visible') || modal.open || e.ctrlKey || e.metaKey || e.altKey)
       return
     if (e.code === 'Space' && e.target.closest?.('button')) return
     if (!/^(Key[WASDE]|Arrow(Left|Up|Down|Right)|Space)$/.test(e.code)) return
@@ -870,7 +872,11 @@ export function init(visit) {
     $('#pad i').style.transform = ''
   }
   pad.onpointerdown = (e) => {
+    if (modal.open || touchId != null || e.button !== 0) return
+    e.preventDefault()
     fly = null
+    yaw = pose[3]
+    pitch = pose[4]
     touchId = e.pointerId
     pad.setPointerCapture(touchId)
     move(e)
