@@ -38,7 +38,9 @@ async function compile() {
     .sort()
     .map((f) => uri('photos/' + f, 'image/jpeg'))
   const values = {
-    STYLES: text('src/styles/main.css').replace('WENKAI', uri('fonts/cafe-wenkai.woff2', 'font/woff2')),
+    STYLES: text('src/styles/main.css')
+      .replace('WENKAI', uri('fonts/cafe-wenkai.woff2', 'font/woff2'))
+      .replace('CAVEAT', uri('fonts/caveat.woff2', 'font/woff2')),
     MODELS: JSON.stringify(models),
     SAMPLEART: JSON.stringify(samples),
     MUSIC: uri('audio/bossa-antigua.mp3', 'audio/mpeg'),

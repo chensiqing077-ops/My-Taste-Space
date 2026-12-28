@@ -37,8 +37,8 @@ await api.store.remove(book.id)
 - open 接受模块 ID、life 或 annual。模块默认导出 id、station、label、title、note、file 和 render(ctx)。首屏房间的数字站点与模块 ID 由 src/modules/index.js 映射。保留现有顺序。
 - render 同步接收 entry、index、panel、node、btn、img、room、play。node(tag,text,parent,className) 和 btn(text,onClick,parent,className) 返回 DOM 节点。默认 parent 为 panel。play() 返回音频元素。不要替换整个页面，避免把用户输入拼入 HTML。可选 fields({form,title,node,field}) 在表单创建时调用，返回读取扩展字段的函数，当前旅行使用 location。
 - capture 返回 Promise<Blob>，格式 PNG，支持 room、books、music、movies、projector、travel。room 为房间广角全景，默认 960 × 600；movies 为幕布观影区，projector 为放映机本体，其余默认 960 × 960。宽高各为 128 到 2048 的整数。独立相机不改变玩家视角，不包含界面。缺少 WebGL 2 时返回错误。
-- annual(year) 返回 Promise<HTMLCanvasElement>。中央为当前房间，角落为四类场景，边中为每类当年最近记录，空类保留占位。导出 1488 × 1488。场景图保留当前装饰，分享前检查私人影像。可在 annual/index.js 修改机位列表或替换生成逻辑。
-- 本机 AI 仅用于书桌可选文案。模型不可用时使用明确标记的规则摘要。今后若接入远程模型，须另行说明发送范围并取得用户同意，密钥不要写入前端。
+- annual(year) 返回 Promise<HTMLCanvasElement>。公共方法保持 1488 × 1488。编辑器导出 3600 × 3600 或单格 1200 × 1200。按行依次是书架、阅读、放映机，旅行、全景、电影，地球仪、音乐、唱片机。每类默认最近六件，可按顺序点选。五个机位拍摄当前场景，可能含其他年份的私人影像。编辑器监听 taste:change 及 taste:room。房间模块完成布局或材质变动后可调用 window.dispatchEvent(new Event('taste:room')) 重新拍摄。
+- 年度九图的本机 AI 只接收各组最近 12 件的图像平均 RGB 和宽高比或空值，仅采用经验证的配色、模板和素材序号。不可用时使用本地规则。书桌另有可选文案。模型不可用时使用明确标记的规则摘要。今后若接入远程模型，须另行说明发送范围并取得用户同意，密钥不要写入前端。
 
 ## 视觉与素材
 

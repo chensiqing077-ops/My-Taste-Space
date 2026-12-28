@@ -48,3 +48,7 @@
 ## My Taste Space 改编补充
 
 模板来自 https://github.com/cesiqoo814-png/birthday-cafe-template 。本版复用部分插画、模型、音频和字体，改写房间、交互、截图与收藏逻辑。原模板中部分资产仅保留来源说明。地图数据来自 [Natural Earth](https://www.naturalearthdata.com/) 公有领域数据，由 [world-atlas](world-atlas.txt) 提供，使用 [topojson-client](topojson-client.txt) 解析。构建工具为 esbuild。示例音频原文件未剪辑。
+
+## 年度九图手写字体
+
+Caveat Latin Medium，来自 @fontsource/caveat 6.0.1，按 SIL Open Font License 1.1 使用。见 [字体许可](OFL-Caveat.txt)。

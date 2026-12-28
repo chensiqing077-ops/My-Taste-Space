@@ -55,3 +55,11 @@ npm start
 
 - [书籍原型 Books.html](https://github.com/chensiqing077-ops/My-Taste-Space/blob/feature/media/modules/books/Books.html)
 - [电影原型 Movies.html](https://github.com/chensiqing077-ops/My-Taste-Space/blob/feature/media/modules/movies/Movies.html)
+
+### 年度九图编辑器
+
+打开年度九图，选择年份，或点「看示例」预览项目自带插画。七种版式和三套配色可交叉搭配。活页日历按主图收藏日期显示当月，圈出同类收藏的日期。每类可选一到六件，选满后直接设新主图将替换最后一件。缺图时使用标题卡。默认配文统计四类收藏，支持手写替换。示例和排版选择仅保留在当前弹窗内。点选一格再下载即可导出单张。整图和单格均为 PNG。运行 npm run build 后，按上面的浏览器测试环境执行 python tests/annual.py 可验证模板、联动与下载。
+
+### 导出来信素材
+
+在有收藏的房间页面打开「我的收藏 → 导出拾光」。可以按年导出标题、收藏日期、标签和手记，选择是否嵌入收藏图片和当前房间全景。JSON 保存到本机，适合交给「拾光室来信」使用。它省略音频文件和旅行坐标。

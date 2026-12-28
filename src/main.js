@@ -3,6 +3,7 @@ import { landscape } from './room/textures.js'
 import { modules } from './modules/index.js'
 import { keys, record, toRow, localDate } from './shared/schema.js'
 import { annual, renderAnnual } from './modules/annual/index.js'
+import { letterData, asDataUrl } from './shared/letter-export.js'
 const $ = (s) => document.querySelector(s),
   dialog = $('dialog'),
   panel = $('section'),
@@ -57,7 +58,10 @@ function img(url, parent = panel) {
 function error(t) {
   $('#err').textContent = t
 }
+let disposeAnnual
 function show(title, sub) {
+  disposeAnnual?.()
+  disposeAnnual = undefined
   version++
   if (panel.contains(player)) {
     player.hidden = true
@@ -307,6 +311,7 @@ function open(i, n = 0) {
 }
 function overview() {
   show('我的收藏', 'COLLECTIONS')
+  btn('导出拾光', openLetterExport, panel, 'solid')
   for (let i = 0; i < 5; i++) {
     let a = node('article')
     let data = list(i)
@@ -429,7 +434,12 @@ $('#all').onclick = async () => {
 }
 $('#add').onclick = () => add(category === 5 ? 0 : category)
 $('#close').onclick = () => dialog.close()
-dialog.onclose = () => S.pull(-1)
+dialog.onclose = () => {
+  if (dialog.open) return
+  disposeAnnual?.()
+  disposeAnnual = undefined
+  S.pull(-1)
+}
 dialog.onclick = (e) => {
   let b = dialog.getBoundingClientRect()
   if (
@@ -462,6 +472,7 @@ try {
 } catch {}
 function repaint() {
   S.paint(choice.map((n, i) => schemes[n][i + 1]))
+  window.dispatchEvent(new Event('taste:room'))
   palette.querySelectorAll('[data-preset]').forEach((b, j) =>
     b.setAttribute(
       'aria-pressed',
@@ -575,16 +586,83 @@ const store = {
     return true
   },
 }
+async function openLetterExport() {
+  const records = await store.list()
+  show('导出拾光', 'MY TASTE SPACE / ROOM LETTER')
+  node('p', '把收藏交给「拾光室来信」时，可以一并带上图片和房间全景。JSON 也会包含标题、收藏日期、标签和手记。')
+  const yearLabel = node('label', '收藏年份')
+  const year = node('select', '', yearLabel)
+  year.setAttribute('aria-label', '收藏年份')
+  node('option', '所有年份', year).value = ''
+  for (const value of [...new Set(records.map((item) => item.date.slice(0, 4)))].sort().reverse()) {
+    node('option', value, year).value = value
+  }
+  function checkbox(label, checked) {
+    const row = node('label', '', panel, 'letter-option')
+    const input = node('input', '', row)
+    input.type = 'checkbox'
+    input.checked = checked
+    node('span', label, row)
+    return input
+  }
+  const images = checkbox('嵌入收藏图片', true)
+  const room = checkbox('附上当前房间全景（可能出现其他年份的照片）', false)
+  const summary = node('p', '', panel, 'muted')
+  summary.setAttribute('role', 'status')
+  function countMatches() {
+    const count = records.filter((item) => !year.value || item.date.startsWith(year.value + '-')).length
+    summary.textContent = count ? '将导出 ' + count + ' 条收藏。分享前可检查手记和图片。' : '当前没有个人收藏。添加收藏后即可导出。'
+    download.disabled = !count
+  }
+  const download = btn('下载来信素材 JSON', async () => {
+    const selectedYear = year.value
+    const includeImages = images.checked
+    const includeRoom = room.checked
+    const screen = version
+    const controls = [year, images, room, download]
+    controls.forEach((control) => { control.disabled = true })
+    error('')
+    try {
+      let snapshot
+      if (includeRoom) {
+        summary.textContent = '正在拍摄当前房间…'
+        try {
+          const shot = await S.capture('room', { width: 960, height: 640 })
+          snapshot = { kind: 'current-room', image: await asDataUrl(shot) }
+        } catch {
+          throw new Error('房间截图未能生成。关闭全景选项后可以继续导出收藏。')
+        }
+      }
+      if (screen !== version || !dialog.open) return
+      const payload = letterData(records, { year: selectedYear, images: includeImages, room: snapshot })
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }))
+      const link = node('a', '', panel)
+      link.href = url
+      link.download = 'room-letter-' + (selectedYear || 'all') + '.json'
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+    } catch (e) {
+      if (screen === version && dialog.open) error(e.message)
+    } finally {
+      controls.forEach((control) => { control.disabled = false })
+      countMatches()
+    }
+  }, panel, 'solid')
+  year.onchange = countMatches
+  countMatches()
+}
 async function openAnnual() {
   await ready
   show('年度九图', 'MY TASTE SPACE / ANNUAL')
-  renderAnnual({ panel, items: items.map(record), capture: S.capture, node, btn, error })
+  disposeAnnual = renderAnnual({ panel, store, items: items.map(record), capture: S.capture, node, btn, error })
 }
 $('#annual').onclick = openAnnual
 window.MyTasteSpace = Object.freeze({
   ready,
   store,
   open(id) {
+    if (id === 'letter-export') return openLetterExport()
     if (id === 'annual') return openAnnual()
     const i = keys.indexOf(id)
     if (i < 0) throw Error('未知模块')

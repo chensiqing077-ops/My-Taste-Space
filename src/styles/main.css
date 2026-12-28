@@ -835,3 +835,47 @@ section canvas.grid {
   margin: 12px auto;
   border-radius: 10px;
 }
+
+dialog:has(.recap) { width:min(1080px,96vw); margin:auto; max-height:94dvh; }
+.recap { display:grid; grid-template-columns:minmax(0,1fr) 334px; gap:26px; }
+.recap-left { align-self:start; position:sticky; top:0; }
+.recap-preview { display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); aspect-ratio:1; background:#eadcca; position:relative; }
+.recap-preview canvas.grid { position:absolute; inset:0; margin:0; border-radius:0; }
+.recap-preview button { position:relative; border:none; border-radius:0; padding:0; margin:0; }
+.recap-preview button:is(:hover,:focus-visible) { background:transparent; box-shadow:inset 0 0 0 3px #fff9e3; }
+.recap-actions { display:flex; gap:6px; margin:6px 0; }
+.recap-actions select { width:86px; margin:0; }
+.recap-actions button { flex:1; margin:0; padding:7px 3px; font-size:15px; }
+.recap button[aria-pressed=true] { background:#623729; color:#fff8ef; }
+.recap-controls h3 { font-size:16px; margin:12px 0 6px; }
+.recap-controls > small { display:block; }
+.recap-dots { display:flex; justify-content:center; margin-top:4px; }
+.recap-dots i { width:14px; height:10px; border:1px solid #ffffff66; }
+.recap-list { max-height:138px; overflow:auto; }
+.recap-list button { font-size:14px; padding:5px 9px; overflow-wrap:anywhere; }
+.recap-list button:disabled[aria-pressed=true] { opacity:1; }
+.recap-list img { width:26px; height:30px; object-fit:cover; vertical-align:middle; margin-right:6px; }
+@media(max-width:800px){
+  dialog:has(.recap) { padding:14px; }
+  .recap { display:block; }
+  .recap-left { position:static; }
+  .recap-actions button { font-size:14px; }
+}
+.recap-item { display:flex; align-items:center; justify-content:space-between; }
+.recap-item button + button { flex-shrink:0; }
+
+@font-face {
+  font-family: Caveat;
+  src: url(CAVEAT) format('woff2');
+  font-weight: 500;
+}
+.recap-actions.recap-styles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.recap-styles button:nth-child(n+4) { grid-row: 1; }
+.recap-styles button { font-size: 14px; border-radius: 8px; }
+.recap-styles button:first-child { grid-column: span 2; }
+
+.letter-option { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0; }
+.letter-option input[type="checkbox"] { width: auto; margin: 5px 0 0; flex: none; }
