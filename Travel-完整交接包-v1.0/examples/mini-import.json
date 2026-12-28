@@ -1,0 +1,24 @@
+{
+  "schema": "travel-journal",
+  "schemaVersion": 1,
+  "app": "Travel.html",
+  "appVersion": "1.0.0",
+  "exportedAt": "2026-12-28T02:30:00.000Z",
+  "timezone": "Asia/Shanghai",
+  "entries": [
+    {
+      "id": "demo-kyoto",
+      "name": "京都",
+      "land": "清水寺",
+      "en": "Kyoto",
+      "x": 135.785,
+      "y": 34.995,
+      "date": "2026-05-01",
+      "note": "从八坂塔走到清水寺，坡道两边都是旧木屋。",
+      "theme": 1,
+      "items": [
+        { "text": "✈ 05 / 01", "x": 65, "y": 79, "w": 37, "r": 5 }
+      ]
+    }
+  ]
+}
