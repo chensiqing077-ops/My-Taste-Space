@@ -141,6 +141,7 @@ async function picture(file) {
   return c.toDataURL('image/jpeg', 0.91)
 }
 function add(i, existing = null, draft = null) {
+  if (modules[i]?.view) return open(i, undefined, true)
   if (i === 3 && !existing) return travel(null, true)
   show(existing ? '编辑收藏' : '添加收藏', subs[i])
   if (!existing) {
@@ -325,7 +326,63 @@ async function travel(entry, create = false) {
     if (create) book.openAdd()
   } catch (e) { error('手账打开失败 · ' + e.message) }
 }
-function open(i, n) {
+// The prototype frames own the presentation only. The room owns all writes,
+// record IDs and validation, including the original photo, tags and timestamps.
+async function mountMedia(i, selected, add) {
+  const module = modules[i]
+  const frame = node('iframe', '', panel, 'media-view')
+  frame.title = module.station
+  const notice = node('output', '', panel, 'media-notice')
+  let timer
+  function confirmSave(message) {
+    notice.textContent = message
+    clearTimeout(timer)
+    timer = setTimeout(() => { notice.textContent = '' }, 2300)
+  }
+  let examples
+  try {
+    examples = await module.examples(window.sampleArt)
+  } catch {
+    // A missing sample illustration must never block access to saved books.
+    examples = []
+  }
+  if (!frame.isConnected) return
+  frame.media = {
+    selected, add, today: localDate(),
+    list() {
+      const rows = list(i)
+      const index = rows.findIndex(row => row.id === selected)
+      if (i === 0 && index > 0) rows.unshift(...rows.splice(index, 1))
+      return module.records(rows).concat(examples)
+    },
+    async save(value) {
+      const old = list(i).find(v => v.id === value.id)
+      if (value.id && !old) throw Error('找不到原收藏，请重新打开')
+      const row = {
+        tags:'', ...old, id:old?.id ?? crypto.randomUUID(), type:i, time:old?.time ?? Date.now(),
+        title:value.title.trim(), date:value.date, ...module.fields(value),
+      }
+      await save([row])
+      confirmSave(old ? '修改已保存' : '已存入 · ' + module.station + '已点亮')
+      return row.id
+    },
+    async remove(id) {
+      if (!list(i).some(v => v.id === id)) throw Error('找不到该收藏')
+      await store.remove(id)
+      confirmSave('已移除收藏')
+    },
+  }
+  frame.onload = () => {
+    const child = frame.contentWindow
+    child.addEventListener('keydown', e => {
+      if (child.document.querySelector('dialog[open], [role="dialog"]')) return
+      escapeFrame(e)
+    }, true)
+  }
+  frame.srcdoc = module.view
+}
+
+function open(i, n, create = false) {
   if (i === 3) {
     const entry = list(3)[n]
     if (!entry || isJournal(entry)) return travel(entry)
@@ -334,14 +391,14 @@ function open(i, n) {
   category = i
   idx = n
   show((modules[i]?.station || S.names[i]) + ' · ' + types[i], subs[i])
+  if (modules[i]?.view) return mountMedia(i, list(i)[n]?.id, create)
   if (i === 5) return curate()
   let data = list(i)
   if (i === 1 && data.length) data.push(samples[1])
   if (!data.length) data = [samples[i]]
   idx = ((idx % data.length) + data.length) % data.length
   let v = data[idx]
-  const hasCoverGallery = i === 0 || i === 2
-  if (data.length > 1 && !hasCoverGallery) {
+  if (data.length > 1) {
     let sel = node('select')
     sel.setAttribute('aria-label', '选择收藏')
     data.forEach((x, j) => node('option', j + 1 + ' · ' + x.title, sel))
@@ -360,23 +417,6 @@ function open(i, n) {
     node('p', v.text)
   }
   if (v.tags) node('p', v.tags, panel, 'muted')
-  if (hasCoverGallery && data.length > 1) {
-    const gallery = node('div', '', panel, 'collection-covers')
-    gallery.setAttribute('aria-label', '选择收藏')
-    data.forEach((item, j) => {
-      const cover = btn('', () => {
-        const scrollLeft = gallery.scrollLeft
-        open(i, j)
-        const nextGallery = panel.querySelector('.collection-covers')
-        nextGallery.scrollLeft = scrollLeft
-        nextGallery.querySelector('[aria-current="true"]').focus({ preventScroll: true })
-      }, gallery)
-      cover.setAttribute('aria-label', item.title)
-      if (j === idx) cover.setAttribute('aria-current', 'true')
-      if (item.photo) img(item.photo, cover)
-      node('span', item.title, cover)
-    })
-  }
   if (data.length > 1) {
     let row = node('div')
     btn('← 上一件', () => open(i, idx - 1), row)
@@ -533,6 +573,7 @@ dialog.onclose = () => {
     reconcile()
     journal.hidden = true
   }
+  if (panel.querySelector('.media-view')) panel.replaceChildren()
   S.pull(-1)
   S.reveal()
 }

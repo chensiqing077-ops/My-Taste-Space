@@ -22,6 +22,19 @@ with sync_playwright() as pw:
         pins.nth(i).click()
         assert page.inner_text('h2').startswith(title)
         assert page.evaluate("document.activeElement.id === 'close'")
+        if i in (0, 2):
+            media = page.frame_locator('.media-view')
+            if i == 0:
+                covers = media.locator('.vitsoe-book-wrapper')
+                covers.nth(1).click()
+                media.locator('.reading').wait_for()
+                media.get_by_role('button', name='归位').click()
+                media.locator('.reading').wait_for(state='detached')
+            else:
+                posters = media.locator('.gallery-thumbs button')
+                posters.nth(1).click()
+                media.locator('.gallery-top .swiper-slide:nth-child(2).swiper-slide-active').wait_for()
+                assert media.locator('.details h1').inner_text() == posters.nth(1).get_attribute('aria-label')
         page.keyboard.press('Escape')
         page.wait_for_selector('dialog', state='hidden')
     assert page.inner_text('#progress') == '已点亮 0 / 4'

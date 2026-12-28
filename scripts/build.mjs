@@ -18,6 +18,29 @@ const licenses = () =>
     .join('\n')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
+async function mediaViews() {
+  const books = 'src/modules/books/shelf/'
+  const movies = 'src/modules/movies/cinema/'
+  const bundle = await build({
+    entryPoints: [books + 'src/ReaderShelf.tsx'], bundle: true, minify: true,
+    jsx: 'automatic', write: false, target: 'es2022', legalComments: 'inline',
+  })
+  const grain = 'data:image/png;base64,' + read(books + 'wood-grain.png').toString('base64')
+  const script = code => '<script>' + code.replaceAll('</script', '<\\/script') + '</script>'
+  const css = name => '<style>' + text(name) + '</style>'
+  const cinema = text(movies + 'index.html')
+    .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => css(movies + file))
+    .replace(/url\((newsreader-[^)]+)\)/g, (_, file) =>
+      'url(data:font/woff2;base64,' + read(movies + file).toString('base64') + ')')
+    .replace(/<script src="([^"]+)"><\/script>/g, (_, file) => script(text(movies + file)))
+  return {
+    BOOK_VIEW: JSON.stringify('<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+      css(books + 'theme.css') + css(books + 'room.css') + '<div id="root"></div>' +
+      script(bundle.outputFiles[0].text.replaceAll('WOOD_TEXTURE', grain)) + '</html>'),
+    MOVIE_VIEW: JSON.stringify(cinema),
+  }
+}
+
 async function compile() {
   const shelf = await build({
     entryPoints: ['src/modules/music/shelf.js'], bundle: true, minify: true, write: false,
@@ -26,6 +49,7 @@ async function compile() {
   const { outputFiles } = await build({
     entryPoints: ['src/main.js'],
     define: {
+      ...await mediaViews(),
       TRAVEL_JOURNAL: JSON.stringify(text('Travel-完整交接包-v1.0/Travel.html')),
       MUSIC_SHELF: JSON.stringify(text('src/modules/music/shelf.html') +
       '<script>' + shelf.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>') },

@@ -1,0 +1,25 @@
+body { margin:0 }
+.in-athenaeum header { padding-block: 15px }
+.shelf-title { margin-top: 4px }
+.book-form form { gap: 12px }
+.book-form textarea { max-height: 16vh }
+.reading p { max-height: 25vh; overflow:auto }
+@media(max-width:560px){
+  .mast {font-size:21px}
+  .shelf-title {margin:12px 0}
+  .shelf-title h1 {font-size:21px}
+  .shelf-title .wine {font-size:13px;padding:9px}
+}
+
+.return-book {top:18px;left:18px}
+.return-book button {padding:8px 15px;font:15px SimSun,serif;color:#602722;border-radius:22px}
+@media(max-width:560px){
+ .return-book {left:9px;top:14px}
+ .return-book button {font-size:13px;padding:8px 10px}
+ .in-athenaeum .overscroll-contain {padding:16px 24px 24px}
+ .reading p {margin:8px 0 16px;font-size:16px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:1ms!important;transition-duration:1ms!important;transition-delay:0ms!important}
+}
