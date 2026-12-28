@@ -25,7 +25,9 @@ async function compile() {
   })
   const { outputFiles } = await build({
     entryPoints: ['src/main.js'],
-    define: { MUSIC_SHELF: JSON.stringify(text('src/modules/music/shelf.html') +
+    define: {
+      TRAVEL_JOURNAL: JSON.stringify(text('Travel-完整交接包-v1.0/Travel.html')),
+      MUSIC_SHELF: JSON.stringify(text('src/modules/music/shelf.html') +
       '<script>' + shelf.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>') },
     bundle: true,
     minify: true,

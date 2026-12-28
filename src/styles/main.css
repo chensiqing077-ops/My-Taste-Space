@@ -499,99 +499,29 @@ body:has(dialog[open]) main :is(#pins, nav, #tip, #pad, #sound) {
     display: none;
   }
 }
-#pins button,
-#pins button:hover {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-  color: #3e2519;
-  z-index: 2;
+#pins button, #pins button:hover {
+  width:44px; height:44px; padding:0; border:none;
+  background:transparent; box-shadow:none; border-radius:50%;
 }
-#pins button[hidden],
-#pins button:before {
-  display: none;
-}
+#pins button[hidden], #pins button:before { display:none }
 #pins i {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 2px solid #fff7dc;
-  border-radius: 50%;
-  background: #34200d66;
-  box-shadow:
-    0 0 2px 1px #45280b88,
-    0 0 12px #ffdca9a8;
-  position: relative;
-}
-#pins i:after {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  border: 1px solid #fff7d8;
-  border-radius: 50%;
-  animation: pulse 2.6s ease-out infinite;
+  display:grid; place-items:center; margin:auto; width:20px; height:20px;
+  border-radius:50%; border:1px solid currentColor; color:#ffefd6;
+  background:#42271066; box-shadow:0 1px 4px #28150755;
+  transition:color .22s, box-shadow .22s, transform .22s;
 }
 #pins i:before {
-  content: '+';
-  font: 18px/1 Arial;
-  color: #fff9e7;
+  content:''; background:currentColor; opacity:.57; width:13px; height:13px;
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
 }
-#pins button:last-child i:before {
-  content: '✦';
-  font-size: 14px;
-}
-@keyframes pulse {
-  from {
-    transform: scale(0.94);
-    opacity: 0.85;
-  }
-  to {
-    transform: scale(1.72);
-    opacity: 0;
-  }
-}
-#pins span {
-  position: absolute;
-  top: 42px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  background: #fffae9ef;
-  border-radius: 24px;
-  box-shadow: 0 2px 9px #2e160648;
-  font-size: 13px;
-}
-#pins .lit i {
-  border-color: #fff8cd;
-  background: #ffe490;
-  box-shadow:
-    0 0 0 5px #ffcf576b,
-    0 0 16px 8px #ffbc3baf,
-    0 0 32px 10px #ff941869;
-}
-#pins .lit i:before,
-#pins .lit:last-child i:before {
-  content: '✓';
-  font: bold 15px Arial;
-  color: #773c0d;
-}
-#pins .lit i:after {
-  animation: none;
-  inset: -6px;
-  border-color: #ffe283;
-}
-#pins .lit span {
-  background: #ffedb6;
-}
-#pins button:hover i,
-#pins .aimed i {
-  transform: scale(1.23);
+#pins .lit i { color:#ffda80; box-shadow:0 0 10px #ffba46aa; background:#723b19aa }
+#pins :is(.lit,:hover,:focus-visible,.aimed) i:before { opacity:1 }
+#pins :is(button:hover,:focus-visible,.aimed) i { transform:scale(1.13); box-shadow:0 0 9px #fff0ccba }
+#pins button:focus-visible { outline:2px solid #fff1d4 }
+#pins .pulse i { animation:light-up .85s ease-out }
+@keyframes light-up {
+  20% { box-shadow:0 0 8px 3px #ffca56 }
+  100% { box-shadow:0 0 20px 18px #ffca5600 }
 }
 nav .lit:after {
   content: '';
@@ -890,4 +820,33 @@ dialog:has(.music-shelf) {
   height: clamp(270px, 51vw, 530px);
   border: 0;
   border-radius: 12px;
+}
+
+header div { align-items:center }
+#progress { order:1; margin:0 8px; white-space:nowrap; font-size:14px; color:var(--wine) }
+#annual { order:2; white-space:nowrap }
+#add { display:none }
+body dialog[open] {
+  margin:auto; width:min(80vw,1140px); height:min(72dvh,820px);
+  max-height:calc(100dvh - 24px); padding:22px 28px; overflow:auto;
+  animation:arrive .32s cubic-bezier(.2,.75,.2,1);
+}
+@keyframes arrive { from {opacity:0; transform:translateY(12px) scale(.985)} }
+#close { position:sticky; top:0; z-index:5; width:44px; height:44px; background:var(--paper); border:1px solid #88633e55; border-radius:50% }
+.journal { width:100%; height:max(490px,calc(100% - 96px)); border:0; border-radius:12px }
+.film img { display:block; width:100%; height:clamp(180px,35dvh,392px); object-fit:contain; margin:auto }
+.film { background:radial-gradient(ellipse,#644936,#211915 77%); border-block:6px dotted #ead6b9 }
+@media(max-width:1000px){
+  #sensitivity,.logo em {display:none}
+}
+@media(max-width:760px){
+  body dialog[open] { width:calc(100vw - 24px); max-width:none; height:86dvh; padding:14px }
+  header #all { display:none }
+  #progress { margin:0 4px; font-size:12px }
+  #annual { font-size:13px; padding:8px }
+  h2 {font-size:21px}
+}
+@media(max-width:365px){ header b.logo{display:none} header{justify-content:center} }
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important }
 }

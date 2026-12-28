@@ -15,7 +15,7 @@
         <option selected value="1">转向标准</option>
         <option value="1.6">转向快</option></select
       ><button id="theme" aria-expanded="false" aria-controls="palette">配色</button
-      ><button id="home">回到入口</button><button id="annual">年度九图</button
+      ><button id="home">回到入口</button><span id="progress" role="status">已点亮 0 / 4</span><button class="solid" id="annual">生成年度九图</button
       ><button id="all">我的收藏</button><button class="solid" id="add">＋ 收藏</button>
     </div>
   </header>
@@ -39,9 +39,9 @@
     <nav></nav>
     <button hidden id="sound">Ⅱ 暂停</button>
   </main>
-  <dialog>
-    <button id="close" aria-label="关闭">×</button><small id="subtitle"></small>
-    <h2></h2>
+  <dialog aria-labelledby="module-title">
+    <button id="close" aria-label="关闭">×</button><small role="status" id="subtitle"></small>
+    <h2 id="module-title"></h2>
     <section></section>
     <div id="err"></div>
     <footer>收藏保存在本浏览器中。清除数据、切换浏览器或移动文件可能使记录无法访问，请保留原件。</footer>

@@ -16,10 +16,15 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1800)
     page.screenshot(path='dist/start.png')
     print('room ready')
-    for key in ['books','movies','music','travel']:
-        page.evaluate('id=>MyTasteSpace.open(id)',key)
-        print(page.inner_text('h2'))
-        page.click('#close')
+    pins = page.locator('#pins button')
+    assert pins.count() == 4
+    for i, title in enumerate(['书架','唱片机','放映机','旅行手账']):
+        pins.nth(i).click()
+        assert page.inner_text('h2').startswith(title)
+        assert page.evaluate("document.activeElement.id === 'close'")
+        page.keyboard.press('Escape')
+        page.wait_for_selector('dialog', state='hidden')
+    assert page.inner_text('#progress') == '已点亮 0 / 4'
     page.evaluate("""async()=>{
         const store=MyTasteSpace.store
         await store.create({module:'books',title:'沿河散步',note:'灯火落进水面，晚风翻过一页。',date:'2025-03-01',tags:['自然']})
@@ -29,7 +34,7 @@ with sync_playwright() as pw:
         await store.create({module:'music',title:'Bossa Antigua',note:'Kevin MacLeod',audio,date:'2025-07-16',tags:['咖啡','午后']})
     }""")
     page.reload()
-    page.wait_for_function("document.querySelectorAll('#pins .lit').length===5")
+    page.wait_for_function("document.querySelectorAll('#pins .lit').length===4")
     assert page.evaluate('async()=>(await MyTasteSpace.store.list()).length')==4
     page.click('#annual')
     page.locator('section select').select_option('2025')
@@ -53,5 +58,6 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':390,'height':820})
     page.screenshot(path='dist/mobile.png')
     assert page.evaluate('document.querySelector("header").scrollWidth<=innerWidth')
+    assert page.locator('#pins button:visible').count() == 4
     assert not errors,errors
     print('PASS')

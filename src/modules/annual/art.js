@@ -39,6 +39,16 @@ function poster(g, i, year, group, entries, { style = 0, palette = 0 }) {
     ink = colors[5]
   const title = tiles[slots[i]],
     key = core[i].toUpperCase()
+  if (!entries.some(entry => entry.photo)) {
+    g.fillStyle = '#eee5d6'
+    g.fillRect(0, 0, 600, 600)
+    g.strokeStyle = '#bcab93'
+    g.strokeRect(26, 26, 548, 548)
+    g.fillStyle = '#785841'
+    type(g, title, 300, 278, 40, 460)
+    type(g, count ? '等待上传图片' : '等待收藏', 300, 337, 22, 460)
+    return
+  }
   const grad = g.createLinearGradient(0, 0, 160, 600)
   grad.addColorStop(0, bg)
   grad.addColorStop(1, style === 1 ? '#fff8eb' : colors[1 + ((i + 1) % 4)])
@@ -219,7 +229,7 @@ export async function compose(items, year, frames, size, options = {}) {
       const ids = options.picks?.[key]
       const selected = ids
         ? ids.map((id) => group.find((v) => v.id === id)).filter(Boolean)
-        : group.slice(0, 6)
+        : group.filter(v => v.image).slice(0, 6)
       poster(ctx, i, year, group, await Promise.all(selected.map(decode)), options)
     }
     ctx.restore()

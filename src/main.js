@@ -1,3 +1,4 @@
+import { journalRows, isJournal } from './modules/travel/bridge.js'
 import * as S from './room/scene.js'
 import { landscape } from './room/textures.js'
 import { modules } from './modules/index.js'
@@ -67,18 +68,20 @@ function show(title, sub) {
     player.hidden = true
     document.body.append(player)
   }
+  if (journal) journal.hidden = true
   panel.replaceChildren()
   $('h2').textContent = title
   $('#subtitle').textContent = sub
   error('')
   if (!dialog.open) dialog.showModal()
+  $('#close').focus({ preventScroll: true })
   dialog.scrollTop = 0
 }
 function list(i) {
   return items.filter((v) => v.type === i)
 }
 let lastPoster
-function sync() {
+function sync(changed = false) {
   S.hang(list(4))
   const poster = list(2)[0]?.photo
   if (lastPoster !== poster) {
@@ -87,7 +90,7 @@ function sync() {
   }
   window.dispatchEvent(new CustomEvent('taste:change', { detail: { count: items.length } }))
   aiText = ''
-  S.progress(S.names.map((s, i) => (i === 5 ? items.length : list(i).length)))
+  S.progress(S.names.map((s, i) => (i === 5 ? items.length : list(i).length)), changed)
 }
 const ready = new Promise((resolve) => {
   try {
@@ -108,7 +111,7 @@ const ready = new Promise((resolve) => {
     resolve()
   }
 })
-async function save(batch, remove = false) {
+async function save(batch, remove = false, stale = []) {
   await ready
   if (!remove) batch.forEach((v) => toRow(record(v)))
   if (!db) throw Error('本浏览器没有允许本地存储，请换用普通浏览窗口。')
@@ -117,14 +120,15 @@ async function save(batch, remove = false) {
       s = t.objectStore('entries')
     t.oncomplete = ok
     t.onabort = () => fail(Error('保存失败，请检查剩余存储空间。'))
+    for (const id of stale) s.delete(id)
     for (let v of batch) remove ? s.delete(v.id) : s.put(v)
   })
-  items = items.filter((v) => !batch.some((b) => b.id === v.id))
+  items = items.filter((v) => !stale.includes(v.id) && !batch.some((b) => b.id === v.id))
   if (!remove) {
     items.unshift(...batch)
     items.sort((a, b) => b.time - a.time)
   }
-  sync()
+  sync(true)
 }
 async function picture(file) {
   const im = await createImageBitmap(file),
@@ -137,6 +141,7 @@ async function picture(file) {
   return c.toDataURL('image/jpeg', 0.91)
 }
 function add(i, existing = null, draft = null) {
+  if (i === 3 && !existing) return travel(null, true)
   show(existing ? '编辑收藏' : '添加收藏', subs[i])
   if (!existing) {
     let sel = node('select')
@@ -252,7 +257,80 @@ function sound() {
 player.onplay = player.onpause = player.onended = sound
 $('#sound').onclick = () => player.pause()
 player.onerror = () => error('音频无法播放，请尝试 MP3 或其他浏览器支持的格式。')
-function open(i, n = 0) {
+// Keep the journal mounted between visits so an unfinished spread survives closing.
+let journal, loaded, api
+let writing = Promise.resolve()
+
+function reconcile() {
+  if (!api) return writing
+  const snapshot = api.getEntries()
+  writing = writing.then(async () => {
+    const { rows, stale } = journalRows(snapshot, list(3))
+    if (!rows.length && !stale.length) return
+    await save(rows, false, stale)
+    if (!journal.hidden && dialog.open) $('#subtitle').textContent = '旅行手账已同步 · ' + list(3).length + ' 件'
+  }).catch(e => error('旅行手账同步失败 · ' + e.message))
+  return writing
+}
+
+function mountJournal() {
+  if (!journal) {
+    journal = document.createElement('iframe')
+    journal.title = '旅行地球仪与手账'
+    journal.className = 'journal'
+    journal.hidden = true
+    loaded = new Promise((resolve, reject) => {
+      journal.onload = async () => {
+        try {
+          // srcdoc inherits our origin. Use the handoff API, never consume message payloads.
+          const child = journal.contentWindow
+          if (child.origin !== window.origin || child.parent !== window) throw Error('手账来源不匹配')
+          const bridge = child.TravelJournal
+          await bridge.ready
+          api = bridge
+          api.on('entrieschange', () => {
+            if (journal.contentWindow === child && child.origin === window.origin) reconcile()
+          })
+          api.on('back', () => { if (!journal.hidden) dialog.close() })
+          child.addEventListener('keydown', escapeFrame, true)
+          await reconcile()
+          resolve(api)
+        } catch (e) { reject(e) }
+      }
+    })
+    journal.srcdoc = TRAVEL_JOURNAL
+    panel.after(journal)
+  }
+  return loaded
+}
+function escapeFrame(e) {
+  if (e.key === 'Escape') {
+    e.preventDefault()
+    dialog.close()
+  }
+}
+async function travel(entry, create = false) {
+  category = 3
+  show('旅行手账', '2026 · 内含 5 条示例，新增足迹可点亮')
+  const screen = version
+  const old = list(3).filter(v => !isJournal(v))
+  if (old.length) btn('以前的旅行收藏', () => open(3, list(3).indexOf(old[0])))
+  try {
+    const init = mountJournal()
+    journal.hidden = false
+    if (api) journal.contentWindow.dispatchEvent(new Event('resize'))
+    const book = await init
+    if (version !== screen || !dialog.open) return
+    if (entry) await book.focusEntry(entry.id.slice('journal:'.length))
+    if (create) book.openAdd()
+  } catch (e) { error('手账打开失败 · ' + e.message) }
+}
+function open(i, n) {
+  if (i === 3) {
+    const entry = list(3)[n]
+    if (!entry || isJournal(entry)) return travel(entry)
+  }
+  n ??= 0
   category = i
   idx = n
   show((modules[i]?.station || S.names[i]) + ' · ' + types[i], subs[i])
@@ -274,6 +352,8 @@ function open(i, n = 0) {
   if (modules[i]) {
     const entry = record(v.id ? v : { ...v, id: 'sample', type: i, time: 0 })
     modules[i].render({ entry, index: idx, panel, img, btn, node, room: S, play: (item = v) => music(item), records: list(i), collect: draft => add(i, null, draft) })
+    const shelf = panel.querySelector('.music-shelf')
+    if (shelf) shelf.onload = () => shelf.contentWindow.addEventListener('keydown', escapeFrame, true)
   } else {
     node('p', v.kind + ' · 墙上展示最近 15 件', panel, 'muted')
     img(v.photo)
@@ -435,12 +515,9 @@ function curate() {
     'muted',
   )
 }
-function visit(i, fromRing = false) {
-  S.focus(i, async () => {
-    await ready
-    if (fromRing && i !== 1 && i < 5 && !list(i).length) add(i)
-    else open(i)
-  })
+async function visit(i) {
+  await ready
+  open(i)
 }
 $('#all').onclick = async () => {
   await ready
@@ -452,7 +529,12 @@ dialog.onclose = () => {
   if (dialog.open) return
   disposeAnnual?.()
   disposeAnnual = undefined
+  if (journal && !journal.hidden) {
+    reconcile()
+    journal.hidden = true
+  }
   S.pull(-1)
+  S.reveal()
 }
 dialog.onclick = (e) => {
   let b = dialog.getBoundingClientRect()
@@ -576,6 +658,7 @@ repaint()
 const store = {
   async list(id) {
     await ready
+    await reconcile()
     return items.map(record).filter((v) => id === undefined || v.module === id)
   },
   async create(data) {
@@ -592,6 +675,12 @@ const store = {
     await ready
     const v = items.find((x) => x.id === id)
     if (!v) return false
+    if (isJournal(v)) {
+      const book = await mountJournal()
+      await book.deleteEntry(id.slice('journal:'.length))
+      await reconcile()
+      return !items.some(row => row.id === id)
+    }
     await save([v], true)
     if (track === v) {
       player.pause()
@@ -668,6 +757,7 @@ async function openLetterExport() {
 }
 async function openAnnual() {
   await ready
+  await reconcile()
   show('年度九图', 'MY TASTE SPACE / ANNUAL')
   disposeAnnual = renderAnnual({ panel, store, items: items.map(record), capture: S.capture, node, btn, error })
 }
