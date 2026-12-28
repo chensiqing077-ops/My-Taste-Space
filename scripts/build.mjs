@@ -19,8 +19,14 @@ const licenses = () =>
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
 async function compile() {
+  const shelf = await build({
+    entryPoints: ['src/modules/music/shelf.js'], bundle: true, minify: true, write: false,
+    target: 'es2022', legalComments: 'inline',
+  })
   const { outputFiles } = await build({
     entryPoints: ['src/main.js'],
+    define: { MUSIC_SHELF: JSON.stringify(text('src/modules/music/shelf.html') +
+      '<script>' + shelf.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>') },
     bundle: true,
     minify: true,
     write: false,

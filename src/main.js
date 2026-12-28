@@ -136,7 +136,7 @@ async function picture(file) {
   im.close()
   return c.toDataURL('image/jpeg', 0.91)
 }
-function add(i, existing = null) {
+function add(i, existing = null, draft = null) {
   show(existing ? '编辑收藏' : '添加收藏', subs[i])
   if (!existing) {
     let sel = node('select')
@@ -150,19 +150,28 @@ function add(i, existing = null) {
     kind,
     file
   title.maxLength = 100
-  title.value = existing?.title ?? ''
+  title.value = existing?.title ?? draft?.title ?? ''
   if (i === 4) {
     kind = node('select', '', f)
     ;['照片', '票根', '明信片'].forEach((v) => node('option', v, kind))
   }
   const fields = modules[i]?.fields?.({ form: f, title, node, field })
+  if (existing && i === 3) {
+    f.querySelector('[placeholder^="纬度"]').value = existing.lat
+    f.querySelector('[placeholder^="经度"]').value = existing.lon
+  }
+  const cover = i === 1 ? field(f, '专辑封面（可选）', 'input', 'file') : null
+  if (cover) {
+    cover.accept = 'image/*'
+    node('small', '上方选择专辑封面，下方选择本地音频。编辑时留空保留原文件。', f)
+  }
   node('small', '收藏日期 · 用于年度九图', f)
   const date = field(f, '收藏日期', 'input', 'date')
   date.value = existing?.date ?? localDate()
   date.required = true
   let note = field(f, modules[i]?.note || '照片背后的小事', 'textarea')
   let tags = field(f, '审美关键词，逗号分隔（选填）')
-  note.value = existing?.text ?? ''
+  note.value = existing?.text ?? draft?.note ?? ''
   tags.value = existing?.tags ?? ''
   node('small', existing?.photo ? '选择新图片可替换当前图片' : modules[i]?.file || '选择图片，可多选', f)
   file = field(f, '选择文件', 'input', 'file')
@@ -178,7 +187,8 @@ function add(i, existing = null) {
     let files = Array.from(file.files),
       name = title.value.trim()
     if (!name && i !== 1 && i !== 4) return error('请填写' + head[i])
-    if ([1, 2, 4].includes(i) && !files.length && !existing?.photo) return error('请先选择文件。')
+    if (i === 1 && !files.length && !existing?.audio) return error('请选择音频')
+    if ([2, 4].includes(i) && !files.length && !existing?.photo) return error('请先选择文件。')
     if (i === 0 && !note.value.trim()) return error('请至少写下一段摘抄。')
     submit.disabled = true
     submit.textContent = '正在保存…'
@@ -189,12 +199,15 @@ function add(i, existing = null) {
         let v = {
           id: existing?.id ?? time + '-' + Math.random(),
           type: i,
-          title: name || a.name.replace(/\.[^.]*$/, ''),
+          title: name || existing?.title || a.name.replace(/\.[^.]*$/, ''),
           text: note.value.trim(),
           tags: tags.value.trim(),
           time: existing?.time ?? time - batch.length,
         }
-        if (a && i === 1) v.audio = a
+        if (i === 1) {
+          v.audio = a || existing.audio
+          v.photo = cover.files[0] ? await picture(cover.files[0]) : existing?.photo || draft?.photo || null
+        }
         else if (a) v.photo = await picture(a)
         else if (existing?.photo) v.photo = existing.photo
         if (kind) v.kind = kind.value
@@ -232,6 +245,7 @@ function sound() {
   let playing = !player.paused
   S.playing(playing)
   $('#sound').hidden = !playing
+  panel.querySelector('iframe')?.contentWindow?.setSpinning?.(playing)
   let disc = $('.disc')
   if (disc) disc.style.animationPlayState = playing ? 'running' : 'paused'
 }
@@ -259,7 +273,7 @@ function open(i, n = 0) {
   node('h3', (v.id ? '' : '示例 · ') + v.title)
   if (modules[i]) {
     const entry = record(v.id ? v : { ...v, id: 'sample', type: i, time: 0 })
-    modules[i].render({ entry, index: idx, panel, img, btn, node, room: S, play: () => music(v) })
+    modules[i].render({ entry, index: idx, panel, img, btn, node, room: S, play: (item = v) => music(item), records: list(i), collect: draft => add(i, null, draft) })
   } else {
     node('p', v.kind + ' · 墙上展示最近 15 件', panel, 'muted')
     img(v.photo)
@@ -297,7 +311,7 @@ function open(i, n = 0) {
     )
   }
   btn('＋ 添加' + types[i] + '收藏', () => add(i), panel, 'solid')
-  if (v.id && hasCoverGallery) btn('编辑', () => add(i, v))
+  if (v.id && i !== 4) btn('编辑', () => add(i, v))
   if (v.id)
     btn('移除', async () => {
       if (!confirm('移除这条收藏？')) return
@@ -424,7 +438,7 @@ function curate() {
 function visit(i, fromRing = false) {
   S.focus(i, async () => {
     await ready
-    if (fromRing && i < 5 && !list(i).length) add(i)
+    if (fromRing && i !== 1 && i < 5 && !list(i).length) add(i)
     else open(i)
   })
 }

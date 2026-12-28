@@ -879,3 +879,15 @@ dialog:has(.recap) { width:min(1080px,96vw); margin:auto; max-height:94dvh; }
 
 .letter-option { display: flex; align-items: flex-start; gap: 9px; margin: 10px 0; }
 .letter-option input[type="checkbox"] { width: auto; margin: 5px 0 0; flex: none; }
+
+dialog:has(.music-shelf) {
+  width: min(980px, 96vw);
+  margin: auto;
+}
+.music-shelf {
+  display: block;
+  width: 100%;
+  height: clamp(270px, 51vw, 530px);
+  border: 0;
+  border-radius: 12px;
+}
