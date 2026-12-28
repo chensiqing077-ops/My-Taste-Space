@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel Journal · 房间接入示例</title>
+<style>
+  :root{color-scheme:dark;--bg:#060d17;--panel:#0d1826;--line:#ffffff1f;--gold:#e6be81;--muted:#9aaaba}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:13px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif;background:var(--bg);color:#eee7d9;overflow:hidden}
+  header{height:55px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:#08111d}
+  header strong{font:17px Georgia,"Songti SC",serif;font-weight:500;letter-spacing:.3px}
+  header strong:before{content:'◉';color:var(--gold);font:12px system-ui;margin-right:9px}
+  header small{color:var(--muted);letter-spacing:1px;margin-left:12px}
+  #status{font-size:11px;color:#b9c7d5;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #status b{color:#b8dfbd;font-weight:500}
+  main{height:calc(100% - 55px);display:grid;grid-template-columns:minmax(0,1fr) 330px}
+  .stage{position:relative;min-width:0;background:#07101c}
+  iframe{display:block;width:100%;height:100%;border:0}
+  aside{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line);background:var(--panel);padding:13px}
+  .actions{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  button{font:inherit;font-size:11px;color:#f2e9da;background:#19293c;border:1px solid #ffffff28;border-radius:7px;padding:6px 9px;cursor:pointer}
+  button:hover{background:#263c54}
+  button.gold{background:#e8d3ae;color:#182537;border-color:#e8d3ae;font-weight:600}
+  button:disabled{opacity:.45;cursor:default}
+  h2{margin:3px 0 7px;font:15px Georgia,"Songti SC",serif;font-weight:500;color:#f2e6d2}
+  p.hint{color:#9eafbf;font-size:11px;line-height:1.7;margin:0 0 10px}
+  code{font:10.5px ui-monospace,monospace;color:#d5bc8d;background:#08121f;border:1px solid #ffffff13;border-radius:4px;padding:1px 4px}
+  #log{flex:1;min-height:80px;overflow:auto;border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+  .row{padding:4px 0;border-bottom:1px solid #ffffff0c;color:#aebdcc;font:10.5px/1.55 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+  .row b{color:#e7d7b9;font-weight:500}
+  .row.in b{color:#b9dcbf}.row.out b{color:#a8c7e7}.row.err b{color:#ffb0a0}
+  #clear{margin-left:auto}
+  a{color:var(--gold);text-decoration:none}
+  @media(max-width:900px){
+    body{overflow:auto}main{height:auto;display:block}
+    .stage{height:68vh;min-height:440px}
+    aside{border-left:0;border-top:1px solid var(--line);min-height:260px}
+    #log{max-height:220px}
+    #status{display:none}
+  }
+</style>
+<header>
+  <div><strong>Travel Journal</strong><small>房间接入示例</small></div>
+  <div><span id="status">等待 iframe 发送 travel:ready…</span> <a href="../Travel.html" target="_blank" rel="noopener">独立打开 ↗</a></div>
+</header>
+<main>
+  <section class="stage">
+    <iframe id="travelFrame" title="Travel Journal" src="../Travel.html"></iframe>
+  </section>
+  <aside>
+    <h2>父页面控制台</h2>
+    <p class="hint">这是组长那边的“房间”示例：只通过 <code>postMessage</code> 与 Travel 通信。无需知道 Travel 内部函数；支持 <code>getEntries</code>、<code>focusEntry</code>、<code>importData</code> 等请求。</p>
+    <div class="actions">
+      <button id="stateBtn">读取状态</button>
+      <button id="entriesBtn">读取手账</button>
+      <button id="focusBtn">聚焦第一站</button>
+      <button id="editBtn">打开第一站手账</button>
+      <button id="exportBtn">导出 JSON</button>
+      <button id="addBtn">打开搜索</button>
+      <button id="configureBtn">配置本地服务</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+    <p class="hint" style="margin:8px 0 0">提示：由随包的 <code>server/server.mjs</code> 托管后，在右侧点“配置本地服务”会使用当前 origin 的 <code>/api</code>，可在 Travel 的“设置 → 小组同步”里测试上传/拉取。</p>
+  </aside>
+</main>
+<script>
+(function () {
+  const frame = document.getElementById('travelFrame');
+  const logBox = document.getElementById('log');
+  const statusEl = document.getElementById('status');
+  const pending = new Map();
+  let seq = 0;
+  const targetOrigin = location.origin === 'null' ? '*' : location.origin;
+
+  function log(kind, text) {
+    const row = document.createElement('div');
+    row.className = 'row ' + kind;
+    const b = document.createElement('b');
+    b.textContent = kind === 'in' ? '← ' : kind === 'out' ? '→ ' : kind === 'err' ? '! ' : '· ';
+    row.appendChild(b);
+    row.appendChild(document.createTextNode(text));
+    logBox.prepend(row);
+    while (logBox.children.length > 90) logBox.lastChild.remove();
+  }
+  function send(type, payload, requestId) {
+    const msg = Object.assign({ type }, payload || {});
+    if (requestId !== undefined) msg.requestId = requestId;
+    frame.contentWindow.postMessage(msg, targetOrigin);
+    log('out', type + (requestId !== undefined ? ' #' + requestId : ''));
+  }
+  function ask(type, payload) {
+    const requestId = String(++seq);
+    return new Promise((resolve, reject) => {
+      pending.set(requestId, { resolve, reject, type });
+      send(type, payload, requestId);
+      setTimeout(() => {
+        if (pending.has(requestId)) {
+          pending.delete(requestId);
+          reject(new Error('等待 ' + type + ' 回复超时'));
+        }
+      }, 20000);
+    });
+  }
+  window.addEventListener('message', event => {
+    if (event.source !== frame.contentWindow) return;
+    const msg = event.data;
+    if (!msg || typeof msg.type !== 'string' || msg.type.indexOf('travel:') !== 0) return;
+    if (msg.type === 'travel:ready') {
+      statusEl.innerHTML = '<b>已就绪</b> · ' + msg.state.count + ' 条手账 · 接口 v' + msg.version;
+      log('in', 'travel:ready · ' + msg.state.count + ' entries');
+      if (new URLSearchParams(location.search).has('apiBase')) {
+        send('travel:configure', { options: { apiBase: new URLSearchParams(location.search).get('apiBase'), collection: new URLSearchParams(location.search).get('collection') || 'default' } });
+      }
+      return;
+    }
+    if (msg.type === 'travel:entrieschange') {
+      log('in', 'travel:entrieschange · ' + msg.count + ' entries · ' + msg.source);
+      statusEl.innerHTML = '<b>已就绪</b> · ' + msg.count + ' 条手账 · 接口 v1.0.0';
+      return;
+    }
+    if (msg.type === 'travel:entryopen') { log('in', 'travel:entryopen · ' + msg.id); return; }
+    if (msg.type === 'travel:entryclose') { log('in', 'travel:entryclose'); return; }
+    if (msg.type === 'travel:journalopen') { log('in', 'travel:journalopen · ' + (msg.id || 'new')); return; }
+    if (msg.type === 'travel:journalclose') { log('in', 'travel:journalclose'); return; }
+    if (msg.type === 'travel:back') { log('in', 'travel:back — 房间收到返回信号'); return; }
+    if (msg.type === 'travel:sync') { log('in', 'travel:sync · ' + msg.action + ' / ' + msg.state + (msg.message ? ' · ' + msg.message : '')); return; }
+    if (msg.requestId && pending.has(msg.requestId)) {
+      const p = pending.get(msg.requestId);
+      pending.delete(msg.requestId);
+      if (msg.type === 'travel:error') p.reject(new Error(msg.error ? msg.error.message : '请求失败'));
+      else p.resolve(msg);
+      log(msg.type === 'travel:error' ? 'err' : 'in', msg.type + ' #' + msg.requestId);
+      return;
+    }
+    log('in', msg.type);
+  });
+  function showError(error) {
+    log('err', error.message || String(error));
+    alert(error.message || String(error));
+  }
+  document.getElementById('stateBtn').onclick = async () => {
+    try { const r = await ask('travel:getState'); log('in', 'state · ' + JSON.stringify(r.data)); }
+    catch (e) { showError(e); }
+  };
+  document.getElementById('entriesBtn').onclick = async () => {
+    try { const r = await ask('travel:getEntries'); log('in', 'entries · ' + r.data.length + ' 条：' + r.data.map(x => x.name).join('、')); }
+    catch (e) { showError(e); }
+  };
+  document.getElementById('focusBtn').onclick = async () => {
+    try { const r = await ask('travel:getEntries'); if (!r.data.length) throw new Error('当前没有手账'); await ask('travel:focusEntry', { id: r.data[0].id }); }
+    catch (e) { showError(e); }
+  };
+  document.getElementById('editBtn').onclick = async () => {
+    try { const r = await ask('travel:getEntries'); if (!r.data.length) throw new Error('当前没有手账'); await ask('travel:editEntry', { id: r.data[0].id }); }
+    catch (e) { showError(e); }
+  };
+  document.getElementById('addBtn').onclick = () => { send('travel:openAdd'); };
+  document.getElementById('exportBtn').onclick = async () => {
+    try {
+      const r = await ask('travel:exportData');
+      const blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'room-export.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      log('in', 'exportData · ' + r.data.entries.length + ' entries');
+    } catch (e) { showError(e); }
+  };
+  document.getElementById('configureBtn').onclick = () => {
+    send('travel:configure', { options: { apiBase: location.origin === 'null' ? '' : location.origin + '/api', collection: 'room-demo' } });
+  };
+})();
+</script>
+</html>

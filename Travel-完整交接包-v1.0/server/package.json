@@ -1,0 +1,15 @@
+{
+  "name": "travel-journal-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zero-dependency API + static host for the Travel Journal handoff package",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

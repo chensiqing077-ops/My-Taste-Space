@@ -1,0 +1,8 @@
+.git
+.DS_Store
+server/.env
+server/data/*
+!server/data/README.txt
+node_modules
+*.zip
+*.log

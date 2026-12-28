@@ -1,0 +1,20 @@
+services:
+  travel-journal:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      PACKAGE_ROOT: /app
+      DATA_DIR: /app/data
+      TRAVEL_API_TOKEN: ${TRAVEL_API_TOKEN:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-40}
+      MAX_JSON_MB: ${MAX_JSON_MB:-80}
+    volumes:
+      - travel-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  travel-data:
