@@ -166,17 +166,18 @@ function build() {
   let fill = new T.DirectionalLight(0xffefd9, 1.1)
   fill.position.set(4, 4, 5)
   scene.add(fill)
+  const ceiling = 5.25
   walls = plaster()
   for (let a of [-1, 1]) {
-    box(0, 2.15, a * 4.08, 10.3, 4.3, 0.16, walls).castShadow = false
-    box(5.08 * a, 2.15, 0, 0.16, 4.3, 8.2, walls).castShadow = false
-    for (let y of [0.14, 4.14, 4.27]) {
+    box(0, ceiling / 2, a * 4.08, 10.3, ceiling, 0.16, walls).castShadow = false
+    box(5.08 * a, ceiling / 2, 0, 0.16, ceiling, 8.2, walls).castShadow = false
+    for (let y of [0.14, ceiling - 0.16, ceiling - 0.03]) {
       box(0, y, a * 3.95, 10, 0.15, 0.1, walnut)
       box(4.95 * a, y, 0, 0.1, 0.15, 8, walnut)
     }
   }
-  box(0, 4.34, 0, 10, 0.08, 8, 0xf4dfbd).castShadow = false
-  for (let z of [-3.1, -0.6, 1.9]) box(0, 4.2, z, 10, 0.2, 0.18, dark)
+  box(0, ceiling + 0.04, 0, 10, 0.08, 8, 0xf4dfbd).castShadow = false
+  for (let z of [-3.1, -0.6, 1.9]) box(0, ceiling - 0.1, z, 10, 0.2, 0.18, dark)
   boards = ['#815135', '#75442c', '#926044', '#805139'].map(wood)
   for (let j = 0; j < 25; j++) {
     let x = -5
@@ -198,20 +199,20 @@ function build() {
   plane(4.87, 2.18, 1.2, 4.5, 4.1, sunlight, null, -Math.PI / 2)
   // Tall window
   let cx = 0.56
-  box(cx, 2.35, -3.95, 2.31, 3.39, 0.11, dark)
-  plane(cx, 2.35, -3.868, 2.12, 3.2, basic(windowView()))
-  for (let i = -2; i <= 2; i++) box(cx + i * 0.53, 2.35, -3.83, 0.045, 3.25, 0.07, walnut)
-  for (let i = -2; i <= 2; i++) box(cx, 2.35 + i * 0.8, -3.82, 2.18, 0.05, 0.08, walnut)
+  box(cx, 2.75, -3.95, 2.31, 4.19, 0.11, dark)
+  plane(cx, 2.75, -3.868, 2.12, 4.0, basic(windowView()))
+  for (let i = -2; i <= 2; i++) box(cx + i * 0.53, 2.75, -3.83, 0.045, 4.05, 0.07, walnut)
+  for (let i = -2; i <= 2; i++) box(cx, 2.75 + i, -3.82, 2.18, 0.05, 0.08, walnut)
   box(cx, 0.72, -3.77, 2.49, 0.12, 0.43, oak)
-  cyl(cx, 4, -3.64, 0.033, 2.92, dark).rotation.z = Math.PI / 2
+  cyl(cx, 4.8, -3.64, 0.033, 2.92, dark).rotation.z = Math.PI / 2
   for (let a of [-1, 1])
     for (let i = 0; i < 6; i++)
       cyl(
         cx + a * (0.91 + i * 0.075),
-        2.13,
+        2.53,
         -3.65 + 0.03 * (i % 2),
         0.077,
-        3.69,
+        4.49,
         i % 2 ? 0xe3c19a : 0xffdfb3,
         undefined,
         0.05,
@@ -322,7 +323,7 @@ function build() {
   for (let j = 0; j < 10; j++) cyl(2.42 + j * 0.047, 0.29, -0.79, 0.008, 0.15, paper, 2)
   box(3.53, 3.87, -0.61, 0.62, 0.31, 0.55, ink, 2, 0.064)
   cyl(3.53, 3.86, -0.94, 0.103, 0.15, 0xaac4bf, 2).rotation.x = 1.57
-  cyl(3.53, 4.09, -0.61, 0.042, 0.32, ink, 2)
+  cyl(3.53, (ceiling + 3.93) / 2, -0.61, 0.042, ceiling - 3.93, ink, 2)
   cyl(3.53, 3.86, -1.026, 0.114, 0.04, gold, 2).rotation.x = 1.57
   cyl(3.53, 3.86, -1.054, 0.091, 0.03, new T.MeshBasicMaterial({ color: 0xffeec8 }), 2).rotation.x = 1.57
   for (let i = 0; i < 8; i++) box(3.53, 3.78 + i * 0.025, -0.324, 0.41, 0.011, 0.012, 0x63513d, 2)
@@ -431,9 +432,9 @@ function build() {
 export const names = ['书架', '唱片机', '放映机', '地球仪', '记忆墙', '书桌']
 const targets = [
   [-3.48, 2.07, -3],
-  [-1.52, 1.78, -2.85],
-  [3.4, 2.52, -3.6],
-  [-0.47, 2.27, -0.54],
+  [-1.6, 1.46, -3.4],
+  [3.53, 3.87, -0.61],
+  [-0.47, 1.79, -0.61],
   [4.75, 2.6, -1.12],
   [2.53, 1.57, 1.49],
 ]
@@ -445,7 +446,8 @@ const stops = [
   [1.48, 1.83, 0.23],
   [1.12, 1.85, 2.91],
 ]
-let home = [-1.78, 1.85, 3.57, 0.416, -0.085],
+// Start in the clear aisle, with room to step backwards before hitting the door.
+let home = [-1.37, 2.22, 3.12, 0.255, 0.025],
   pose = home.slice(),
   keys = {},
   stick = [0, 0],
@@ -474,7 +476,7 @@ function hint() {
       ? '滑动环顾 · 左下摇杆行走'
       : failed
         ? '按住鼠标拖动环顾 · WASD 行走 · E 互动'
-        : '单击进入第一人称 · 移动鼠标环顾 · WASD 行走'
+        : '点击家具收藏 · 拖动环顾 · 空格漫游 · WASD 行走'
 }
 function aim(dx, dy, gain) {
   if (fly || modal.open) return
@@ -537,7 +539,7 @@ function bindMouse(visit) {
     const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.userData.id != null)
     if (hit) {
       release()
-      visit(hit.object.userData.id, true)
+      visit(hit.object.userData.id)
     }
   }
   function fallback() {
@@ -599,16 +601,13 @@ function bindMouse(visit) {
     let tap = drag.dist < 5
     drag = null
     if (!tap) return
-    if (e.pointerType === 'mouse' && !failed) {
-      capture()
-      return
-    }
     const rect = view.getBoundingClientRect()
     pick(((e.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2)
   }
   window.onkeydown = (e) => {
-    if ($('#palette').classList.contains('visible') || modal.open || e.ctrlKey || e.metaKey || e.altKey)
+    if (e.target.closest?.('input,select,textarea') || $('#palette').classList.contains('visible') || modal.open || e.ctrlKey || e.metaKey || e.altKey)
       return
+    if (e.code === 'Space' && e.target.closest?.('button')) return
     if (!/^(Key[WASDE]|Arrow(Left|Up|Down|Right)|Space)$/.test(e.code)) return
     e.preventDefault()
     if (e.code === 'KeyE') {
@@ -631,6 +630,9 @@ function bindMouse(visit) {
   new MutationObserver(() => {
     if (modal.open) {
       release()
+      fly = null
+      yaw = pose[3]
+      pitch = pose[4]
       stop()
     }
   }).observe(modal, { attributes: true, attributeFilter: ['open'] })
@@ -687,7 +689,7 @@ function resize() {
   low = false
   r.setPixelRatio(fullRatio)
   cam.aspect = w / h
-  cam.fov = clamp((2 * Math.atan(1.22 / cam.aspect) * 180) / Math.PI, 55, 85)
+  cam.fov = clamp((2 * Math.atan(0.92 / cam.aspect) * 180) / Math.PI, 55, 150)
   cam.updateProjectionMatrix()
   r.setSize(w, h, false)
   dirty = true
@@ -702,7 +704,8 @@ function glide(to, done) {
   let a = to[3] - pose[3]
   to[3] = pose[3] + Math.atan2(Math.sin(a), Math.cos(a))
   stop()
-  fly = { from: pose.slice(), to, time: performance.now(), done }
+  const instant = matchMedia('(prefers-reduced-motion: reduce)').matches
+  fly = { from: pose.slice(), to, time: performance.now() - (instant ? 800 : 0), done }
 }
 export function focus(i, done) {
   if (!r) {
@@ -767,13 +770,8 @@ function frame(now) {
     earth.rotation.y = t >= 1 ? globeTarget : turnFrom + (globeTarget - turnFrom) * t
     dirty = true
   }
-  let side = $('dialog').open && innerWidth > 850
   if (modal.open !== frame.modal) {
     frame.modal = modal.open
-    dirty = true
-  }
-  if (side !== frame.side) {
-    frame.side = side
     dirty = true
   }
   // Reduce fill cost during motion only on slow displays. Restore detail at rest.
@@ -800,11 +798,6 @@ function frame(now) {
     dirty = true
   }
   if (!dirty) return
-  if (side) {
-    let w = main.clientWidth,
-      h = main.clientHeight
-    cam.setViewOffset(w, h, Math.min(272, w * 0.26), 0, w, h)
-  } else if (cam.view?.enabled) cam.clearViewOffset()
   dirty = false
   cam.position.set(...pose.slice(0, 3))
   cam.rotation.set(pose[4], -pose[3], 0, 'YXZ')
@@ -820,11 +813,11 @@ function frame(now) {
       b.hidden =
         p.z > 1 ||
         p.z < 0 ||
-        x < 42 ||
-        x > width - 42 ||
+        x < 22 ||
+        x > width - 22 ||
         y < 25 ||
-        y > height - 109 ||
-        taken.some(([a, c]) => Math.abs(x - a) < 87 && Math.abs(y - c) < 61)
+        y > height - 50 ||
+        taken.some(([a, c]) => Math.hypot(x - a, y - c) < 43)
       if (!b.hidden) {
         b.aimed = Math.hypot(x - width / 2, y - height / 2) < 31
         b.classList.toggle('aimed', b.aimed && locked())
@@ -852,13 +845,11 @@ export function init(visit) {
     $('#tip').textContent = '3D 未启用，仍可用下方菜单打开收藏'
     return
   }
-  buttons = names.map((s, i) => {
+  buttons = names.slice(0, 4).map((s, i) => {
     let b = document.createElement('button')
-    const ring = document.createElement('i'),
-      caption = document.createElement('span')
-    caption.textContent = s
-    b.append(ring, caption)
-    b.onclick = () => visit(i, true)
+    b.append(document.createElement('i'))
+    b.ariaLabel = s
+    b.onclick = () => visit(i)
     $('#pins').append(b)
     return b
   })
@@ -881,7 +872,11 @@ export function init(visit) {
     $('#pad i').style.transform = ''
   }
   pad.onpointerdown = (e) => {
+    if (modal.open || touchId != null || e.button !== 0) return
+    e.preventDefault()
     fly = null
+    yaw = pose[3]
+    pitch = pose[4]
     touchId = e.pointerId
     pad.setPointerCapture(touchId)
     move(e)
@@ -980,17 +975,26 @@ export function paint([wall, woodwork, sofa, rugColor]) {
   tint(carpet, '#752f26', rugColor)
   dirty = true
 }
-export function progress(counts) {
+const pending = new Set()
+export function reveal() {
+  for (const b of pending) {
+    b.classList.add('pulse')
+    b.onanimationend = () => b.classList.remove('pulse')
+  }
+  pending.clear()
+}
+
+export function progress(counts, changed = false) {
+  $('#progress').textContent = '已点亮 ' + counts.slice(0, 4).filter(Boolean).length + ' / 4'
   buttons.forEach((b, i) => {
-    let lit = counts[i] > 0
+    const lit = counts[i] > 0
+    if (changed && lit && !b.classList.contains('lit')) pending.add(b)
+    if (!lit) pending.delete(b)
     b.classList.toggle('lit', lit)
-    const action = i === 5 ? (lit ? '阅读策展' : '查看示例') : lit ? counts[i] + ' 件' : '添加'
-    b.querySelector('span').textContent = names[i] + (lit ? '' : ' · ' + action)
-    b.title = b.ariaLabel = names[i] + ' · ' + action
-    let nav = $('nav').children[i]
-    nav.classList.toggle('lit', lit)
-    nav.title = b.title
+    b.ariaLabel = names[i] + (lit ? ' · 已点亮 ' + counts[i] + ' 件' : ' · 待收藏')
   })
+  counts.forEach((count, i) => $('nav').children[i]?.classList.toggle('lit', count > 0))
+  if (!modal.open) reveal()
   dirty = true
 }
 

@@ -52,3 +52,10 @@
 ## 年度九图手写字体
 
 Caveat Latin Medium，来自 @fontsource/caveat 6.0.1，按 SIL Open Font License 1.1 使用。见 [字体许可](OFL-Caveat.txt)。
+
+## 书架与放映室
+
+书架基于 [Shelf Expression](https://github.com/blee-apps/shelfexpression) 的非商业版本和小组 feature/media 分支原稿（cfa2577），沿用取书动画、木纹和原型编译样式。Required Notice: Copyright 2026 Brandon Lee (https://sangsara.net)
+见 [PolyForm Noncommercial 1.0.0](shelf-expression.txt)。仅用于非商业用途。书架同时使用 React、React DOM、Lucide、Barlow Condensed、DM Serif Text 和 Newsreader。放映室复用 [Swiper](swiper.txt) 的双画廊与 [Newsreader](newsreader.txt)。对应许可证在本目录，构建后随单文件分发。
+
+书封和电影演示画面使用项目 assets/photos 的 MIT 插画，示例作品信息仅用于交互演示。
