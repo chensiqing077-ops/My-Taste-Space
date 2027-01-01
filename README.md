@@ -1,5 +1,7 @@
 # My Taste Space
 
+> 本分支用于交接阿里云已部署版本。上线文件、开发源码的版本关系和运行步骤见 [交接说明](HANDOFF.md)。
+
 提示词工程课程小组项目。用第一人称 3D 房间收藏书摘、音乐、电影和旅行，生成自己的年度九图。使用 Three.js、原生 JavaScript、esbuild 和 IndexedDB，无需数据库服务或 API 密钥。
 
 ## 本地启动
