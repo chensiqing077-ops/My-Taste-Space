@@ -36,61 +36,32 @@ node scripts/preview-release.mjs
 
 从雪夜开场进入房间后，点击家具或四芒星即可进入收藏模块。可以从右上角打开年度九图，点「看示例」预览后导出图片。
 
-### 运行模块化开发版本
+### 编辑并重新打包最终发布版
 
-在项目根目录执行以下命令，然后打开 [开发预览](http://127.0.0.1:5173/)。
+从 `published/index.html` 提取页面模板、样式、开场、房间脚本、旅行页面和相关素材。运行以下命令可以往返验证，也可以在两步之间编辑 `dist/release-source/` 中的文件。
 
 ```bash
-npm ci
-npm start
+node scripts/release-source.mjs extract
+node scripts/release-source.mjs build
 ```
 
-修改源码后刷新即可重新构建。可通过 `PORT` 指定端口，用 `Ctrl+C` 停止服务。`npm run build` 会从本分支的模块化源码生成 `dist/index.html`。这套源码基于较早的整合分支，生成的是开发版。线上版的文件来源和版本差异见 [技术与交接说明](HANDOFF.md)。
+输出是 `dist/rebuilt-release/index.html`。提取后的文件未经修改时，重新打包的 SHA-256 与正式发布版一致。房间主脚本仍采用发布时的打包格式。提取只创建新目录；若已有编辑中的文件，可以在两条命令后都传入同一个新目录路径。
 
-开发版直接进入房间全景。桌面可拖动环顾，空格进入鼠标漫游，WASD 行走，E 互动，Esc 释放鼠标。手机可拖动视角并用摇杆走动。不同网址、端口和浏览器有各自的本地收藏。
+## 项目文件
 
-## 模块导航
+| 路径 | 用途 |
+| --- | --- |
+| [`published/index.html`](published/index.html) | 最终发布版，也是截图和本地预览的输入。 |
+| [`scripts/preview-release.mjs`](scripts/preview-release.mjs) · [`scripts/release-source.mjs`](scripts/release-source.mjs) | 本地预览、提取可编辑文件和重打包。 |
+| [`src/`](src/) · [`assets/`](assets/) · [`tests/`](tests/) | 保留的早期模块化开发工程和测试。运行 `npm ci` 后，可用 `npm start` 预览该工程，用 `npm run check` 测试并构建。 |
 
-日常开发以 `main` 为基线。从这里进入各模块源码。
-
-| 成员 | 目录或文件 | 负责内容 |
-|---|---|---|
-| A | [3D 房间](src/room/) | 场景、相机、材质、模型、光圈和截图 |
-| B | [书籍](src/modules/books/) · [电影](src/modules/movies/) | 书架、书封与摘抄翻页，放映机、幕布与观影笔记 |
-| C | [音乐](src/modules/music/) · [旅行](src/modules/travel/) | 唱片机、唱片动画与本地音频，地球仪、城市坐标与旅行记录 |
-| D | [年度九图](src/modules/annual/) | 年度筛选、Canvas 排版与 PNG 导出 |
-| 全组 | [页面入口](src/main.js) · [模块注册](src/modules/index.js) · [数据结构](src/shared/schema.js) | 通用表单和弹层、房间入口映射、数据校验与兼容 |
-| 全组 | [素材](assets/) · [全局样式](src/styles/) · [构建](scripts/) · [测试](tests/) | 按改动涉及的模块协作 |
-
-各模块实现 render(ctx)，统一读取 entry。通过 window.MyTasteSpace.store 读写收藏，capture 获取房间 PNG，annual 创建九图画布。请先阅读 [公共数据、模块签名、截图机位与视觉规范](docs/CONTRACT.md)。不要直接读取其他模块的私有 DOM 或绕过存储适配层。
-
-## 分支与整合
-
-当前交付顺序和验收项见 [小组后续推进安排](docs/NEXT-STEPS.md)。
-
-1. 从最新 main 建立个人分支。例如 git switch main、git pull --ff-only、git switch -c feature/books。若分支已存在，直接切换并同步。房间后续使用 feature/room。
-2. 按模块修改，小步提交。PR 写明接口变化、启动步骤、测试结果、界面截图与素材授权。保持 package-lock.json 与依赖一致，排除 node_modules、dist、密钥和个人数据。
-3. 合并前运行 npm run check，先合入共享接口，再逐个合并四个收藏模块，最后接入年度九图。整合负责人解决冲突并逐个验证读写、刷新、删除、光圈、配色及截图。避免强推 main。
-4. 课程展示前在干净目录重新 npm ci 并构建，分别测试键鼠、窄屏、无数据、跨年与无本机 AI 的情况。测试数据由临时浏览器生成，禁止使用真实隐私素材。
-
-## 验证
-
-- npm test 运行 Node 数据与相机测试。npm run check 还会生成完整离线页。
-- 可选浏览器联调先运行 npm run build，再安装 Python 3 和 Playwright，运行 python -m pip install playwright、python -m playwright install chromium、python tests/smoke.py。可设置 CHROME_BIN 指定现有 Chromium，或用 APP_URL 测试运行中的服务。测试使用临时浏览器，会把验证画面与下载结果放在 dist/。
-- 浏览器需要启用 WebGL 2 和站点存储。如果本地文件限制存储或鼠标锁定，优先使用 npm start。实际音乐播放需要用户手势。九图依据收藏日期筛选文字卡，场景使用当前房间快照。
+发布版与早期开发工程的对应关系见 [技术与交接说明](HANDOFF.md)。不同网址、端口和浏览器有各自的本地收藏。
 
 ## 来源与授权
 
 改编自 [Birthday Café Template](https://github.com/cesiqoo814-png/birthday-cafe-template)。本项目调整了空间、交互、收藏方式和构建流程，模板示例仅用于演示。 [项目 MIT 许可](LICENSE) · [素材来源与第三方许可](licenses/THIRD_PARTY_NOTICES.md)
 
-## 历史原型
-
-书架和私人放映室的早期独立网页保存在 `feature/media`。在 GitHub 文件页点击下载，再用浏览器打开 HTML。
-
-- [书籍原型 Books.html](https://github.com/chensiqing077-ops/My-Taste-Space/blob/feature/media/modules/books/Books.html)
-- [电影原型 Movies.html](https://github.com/chensiqing077-ops/My-Taste-Space/blob/feature/media/modules/movies/Movies.html)
-
-### 年度九图编辑器
+## 年度九图编辑器
 
 打开年度九图，选择年份，或点「看示例」预览项目自带插画。七种版式和三套配色可交叉搭配。活页日历按主图收藏日期显示当月，圈出同类收藏的日期。每类可选一到六件，选满后直接设新主图将替换最后一件。缺图时使用标题卡。默认配文统计四类收藏，支持手写替换。示例和排版选择仅保留在当前弹窗内。点选一格再下载即可导出单张。整图和单格均为 PNG。运行 npm run build 后，按上面的浏览器测试环境执行 python tests/annual.py 可验证模板、联动与下载。
 
@@ -102,7 +73,7 @@ npm start
 
 打开「年度九图 → 文本导出与分析」，或从右上角菜单直接进入。可以按年导出标题、收藏日期、标签和手记，选择是否嵌入收藏图片和当前房间全景。JSON 保存到本机，保留来信工具兼容格式。它省略音频文件和旅行坐标。
 
-## 旅行手账交接包（v1.0）
+## 旅行手账
 
 [旅行手账](<Travel-完整交接包-v1.0/README.md>)早期做成了可以独立运行的地球仪页面。现在它是房间内的一个收藏模块，点击地球仪即可进入。构建脚本会读取 `Travel.html` 并将它嵌入生成的 HTML，主页面再通过同源 `iframe` 里的 `window.TravelJournal` 读取手账，由 [转换模块](src/modules/travel/bridge.js) 将记录纳入年度九图。运行主站时无需单独部署 `Travel.html` 或启动包内的 Node 服务。包内的 Node 服务用于可选的手账同步，第三方地图、影像与代码署名也保存在交接包中。
 

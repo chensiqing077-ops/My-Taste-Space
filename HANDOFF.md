@@ -1,17 +1,20 @@
 # My Taste Space 部署交接
 
-My Taste Space 是提示词工程课程的小组项目。访客可以在第一人称 3D 房间里收藏书籍、音乐、电影和旅行记录，也可以生成、导出年度九图。网页使用 Three.js、JavaScript、esbuild 和浏览器 IndexedDB，部署在阿里云中国香港 OSS。[访问网站](https://mytastespace.site/)
+访客可以在第一人称 3D 房间里收藏书籍、音乐、电影和旅行记录，也可以生成、导出年度九图。网页使用 Three.js、JavaScript、esbuild 和浏览器 IndexedDB，部署在阿里云中国香港 OSS。[访问网站](https://mytastespace.site/)
 
 ## 版本和文件
 
 | 位置 | 版本与用途 |
 | --- | --- |
 | [`published/index.html`](published/index.html) | 已部署到阿里云的单文件网页。来自 [GitHub Pages 发布仓库的 `7fe96c5`](https://github.com/my-taste-space/my-taste-space.github.io/commit/7fe96c5)，含上线版开场、房间主题和收藏模块。可本地预览，也可作为静态站部署。 |
+| [`scripts/release-source.mjs`](scripts/release-source.mjs) | 从最终发布页提取可编辑的 HTML 模板、CSS、JavaScript、旅行模板和音频，再组装回单文件 HTML。 |
 | `src/`、`assets/`、`scripts/`、`tests/` | 当前可取得的模块化开发源码，基于 [PR #5 的 `f1a1952`](https://github.com/chensiqing077-ops/My-Taste-Space/pull/5)。源码能独立构建和运行，生成的网页是较早的整合版。 |
 
 `published/index.html` 包含当前发布版的 HTML、CSS、JavaScript 和内嵌素材，能够直接运行，也可以单独作为静态演示部署。发布仓库后期的江南房间与旅行细节、Open Library 搜书改动都已有提交记录，记录的文件是发布版 HTML。[发布历史](https://github.com/my-taste-space/my-taste-space.github.io/commits/main/)
 
-`npm run build` 的输入是本分支的早期模块化源码，因此生成的是早期 `dist/index.html`。如果需要用模块化源码重建当前上线版本，还需要后期的 `src/`、素材和对应构建配置，或能复现这些改动的补丁。当前仓库和交接 ZIP 已包含找到的发布文件与开发工程。
+复现当前上线版本可以使用发布版提取和重打包脚本，步骤见 [README](README.md#编辑并重新打包最终发布版)。这一流程保留发布时的 JavaScript 打包格式。若需要恢复打包前的组件文件、原始素材和构建配置，仍需补充当时的文件或补丁。
+
+`npm run build` 面向保留的早期模块化工程，生成的文件在 `dist/index.html`。发布版提取流程的输出在 `dist/rebuilt-release/index.html`。
 
 最终发布 HTML 的 SHA-256 为 `dc39655128d0bf4bcf8a619ff28f4ef7875c1b20608593cdb47048c138eaab30`。
 
