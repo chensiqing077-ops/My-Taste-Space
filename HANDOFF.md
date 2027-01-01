@@ -9,7 +9,9 @@ My Taste Space 是提示词工程课程的小组项目。访客可以在第一�
 | [`published/index.html`](published/index.html) | 已部署到阿里云的单文件网页。来自 [GitHub Pages 发布仓库的 `7fe96c5`](https://github.com/my-taste-space/my-taste-space.github.io/commit/7fe96c5)，含上线版开场、房间主题和收藏模块。可本地预览，也可作为静态站部署。 |
 | `src/`、`assets/`、`scripts/`、`tests/` | 当前可取得的模块化开发源码，基于 [PR #5 的 `f1a1952`](https://github.com/chensiqing077-ops/My-Taste-Space/pull/5)。源码能独立构建和运行，生成的网页是较早的整合版。 |
 
-完整模块化源码目前还缺少与上线版一致的那次快照。因此 `npm run build` 生成的 `dist/index.html` 和交接包内的 `published/index.html` 是两个不同的版本。课程若要求从源码重建最终上线版，还需要组内补交产生 `7fe96c5` 发布页面的完整工程来源。当前 ZIP 可交接和核对，但应保留这项版本说明。
+`published/index.html` 包含当前发布版的 HTML、CSS、JavaScript 和内嵌素材，能够直接运行，也可以单独作为静态演示部署。发布仓库后期的江南房间与旅行细节、Open Library 搜书改动都已有提交记录，记录的文件是发布版 HTML。[发布历史](https://github.com/my-taste-space/my-taste-space.github.io/commits/main/)
+
+`npm run build` 的输入是本分支的早期模块化源码，因此生成的是早期 `dist/index.html`。如果需要用模块化源码重建当前上线版本，还需要后期的 `src/`、素材和对应构建配置，或能复现这些改动的补丁。当前仓库和交接 ZIP 已包含找到的发布文件与开发工程。
 
 最终发布 HTML 的 SHA-256 为 `dc39655128d0bf4bcf8a619ff28f4ef7875c1b20608593cdb47048c138eaab30`。
 
@@ -17,10 +19,10 @@ My Taste Space 是提示词工程课程的小组项目。访客可以在第一�
 
 ### 预览已上线版本
 
-用支持 WebGL 2 的浏览器打开 `published/index.html`。如需通过本地 HTTP 预览，可以在项目根目录运行以下命令，然后打开 `http://127.0.0.1:8000/`。
+用支持 WebGL 2 的浏览器打开 `published/index.html`。推荐在项目根目录运行以下命令，再打开 `http://127.0.0.1:8000/`。Node.js 22 或 24 即可，无需 npm 依赖。
 
 ```bash
-python -m http.server 8000 --bind 127.0.0.1 --directory published
+node scripts/preview-release.mjs
 ```
 
 ### 运行模块化开发版本
@@ -39,3 +41,10 @@ npm start
 在 OSS 的 `mytastespace-web` Bucket 根目录上传准备发布的 `index.html`，在静态页面设置中将默认首页设为 `index.html`。复现当前部署时使用 `published/index.html`。域名绑定和证书在 OSS 控制台维护。
 
 收藏写入访问者自己的浏览器。同一浏览器访问同一 HTTPS 地址时，刷新可继续读取已有收藏。在线搜书依赖 Open Library，搜电影依赖独立的 TMDB 后端。交接包未包含后端令牌，搜索服务的可用性需单独确认。手动添加收藏可在页面内使用。
+
+## 技术实现与迭代
+
+1. **统一入口**。房间把四个收藏模块挂在书架、放映机、唱片机和地球仪上。场景与相机由 Three.js 渲染，模块编辑面板从房间入口打开。
+2. **浏览器内保存**。收藏与手记按类别存在 IndexedDB。同源的旅行手账通过 `window.TravelJournal` 提供记录，房间将真实记录转为年度九图可用的数据。包内附带的同步服务器属于可选功能。
+3. **年度回顾与导出**。用 Canvas 组合房间视图、收藏图片和文字，可导出整张九图或单张图片。可用示例素材体验布局和配色。
+4. **静态交付**。开发版经 esbuild 打包为单文件网页。最终演示使用现有发布版 HTML，可以直接托管在 OSS。仓库截图和一条命令预览都使用同一份最终发布文件。

@@ -1,21 +1,53 @@
 # My Taste Space
 
-> 本分支用于交接阿里云已部署版本。上线文件、开发源码的版本关系和运行步骤见 [交接说明](HANDOFF.md)。
+**[在线体验](https://mytastespace.site/)** · [备用演示](https://my-taste-space.github.io/) · [技术与交接说明](HANDOFF.md)
 
-提示词工程课程小组项目。用第一人称 3D 房间收藏书摘、音乐、电影和旅行，生成自己的年度九图。使用 Three.js、原生 JavaScript、esbuild 和 IndexedDB，无需数据库服务或 API 密钥。
+My Taste Space 把散落的书摘、观影笔记、音乐和旅行记录收进一间可漫游的 3D 房间。用户可以切换房间主题，点击书架、放映机、唱片机和地球仪管理收藏，再把这一年的记忆排成九宫格并导出 PNG。体验无需注册，收藏保存在当前浏览器里。
+
+## 功能截图
+
+以下画面截自 `published/index.html`，使用项目自带的示例素材。
+
+| 3D 房间 | 私人书架 |
+| --- | --- |
+| ![默认主题江南听雨，房间家具上有收藏入口](docs/screenshots/room.jpg) | ![书架上的示例封面和添加书籍入口](docs/screenshots/books.jpg) |
+
+| 私人放映室 | 旅行地球仪 |
+| --- | --- |
+| ![私人放映室的示例电影与片单](docs/screenshots/movies.jpg) | ![旅行地球仪显示示例航线和添加足迹入口](docs/screenshots/travel.jpg) |
+
+![年度九图编辑器，显示示例拼贴、版式选项和 PNG 下载按钮](docs/screenshots/annual.jpg)
+
+## 技术栈
+
+- **场景与交互**使用 Three.js、WebGL 2、JavaScript 和 CSS。书架局部使用 React，片单使用 Swiper。
+- **本地数据与图片**使用 IndexedDB 保存收藏，用 Canvas 排版并导出年度九图。
+- **构建和部署**使用 Node.js 和 esbuild 打包为单文件 HTML，部署在阿里云中国香港 OSS。在线搜书和搜电影分别依赖 Open Library 和独立 TMDB 服务，手动收藏可以直接体验。
 
 ## 本地启动
 
-建议 Node.js 22 或 24、npm 和支持 WebGL 2 的桌面浏览器。在项目根目录执行以下命令。
+### 一条命令预览线上版本
+
+安装 Node.js 22 或 24 后，在项目根目录运行以下命令，然后打开 [本地体验页](http://127.0.0.1:8000/)。无需安装 npm 依赖。浏览器需支持 WebGL 2。也可直接打开 [`published/index.html`](published/index.html) 作为离线演示。
+
+```bash
+node scripts/preview-release.mjs
+```
+
+从雪夜开场进入房间后，点击家具或四芒星即可进入收藏模块。可以从右上角打开年度九图，点「看示例」预览后导出图片。
+
+### 运行模块化开发版本
+
+在项目根目录执行以下命令，然后打开 [开发预览](http://127.0.0.1:5173/)。
 
 ```bash
 npm ci
 npm start
 ```
 
-打开 http://127.0.0.1:5173/ 。修改源码后刷新即可重新构建。端口占用时可通过环境变量 PORT 指定端口。Ctrl+C 停止服务。单独运行 npm run build 会生成可离线打开的 dist/index.html，双击即可演示。不同浏览器、文件路径、端口之间的本地收藏不保证互通。
+修改源码后刷新即可重新构建。可通过 `PORT` 指定端口，用 `Ctrl+C` 停止服务。`npm run build` 会从本分支的模块化源码生成 `dist/index.html`。这套源码基于较早的整合分支，生成的是开发版。线上版的文件来源和版本差异见 [技术与交接说明](HANDOFF.md)。
 
-首页直接显示全景。点击家具或四芒星，在全屏模块里添加收藏。Esc 或右上角关闭面板。每类首次存入后对应星标变金，删除最后一件后复原，示例不计入进度。随时可从右上角生成年度九图，空缺素材会保留位置。桌面拖动环顾，空格进入鼠标漫游，WASD 行走，E 互动，Esc 释放鼠标。手机拖动视角并用摇杆走动。
+开发版直接进入房间全景。桌面可拖动环顾，空格进入鼠标漫游，WASD 行走，E 互动，Esc 释放鼠标。手机可拖动视角并用摇杆走动。不同网址、端口和浏览器有各自的本地收藏。
 
 ## 模块导航
 
@@ -72,7 +104,7 @@ npm start
 
 ## 旅行手账交接包（v1.0）
 
-[Travel-完整交接包-v1.0](<Travel-完整交接包-v1.0/README.md>) 是独立的地球旅行手账应用与零依赖 Node 后端交接包，包含单文件 `Travel.html`、`window.TravelJournal` / iframe 接入层、导入导出和部署文档。构建时内嵌原版 Travel.html，点击地球仪即可进入。主页面通过同源 API 读取手账，使用 [转换模块](src/modules/travel/bridge.js) 将真实记录按 `journal:<id>` 同步到收藏库。完整手账仍由原应用保存，旧版旅行收藏可从手账上方进入。包内保留第三方地图、影像与代码的署名。
+[旅行手账](<Travel-完整交接包-v1.0/README.md>)早期做成了可以独立运行的地球仪页面。现在它是房间内的一个收藏模块，点击地球仪即可进入。构建脚本会读取 `Travel.html` 并将它嵌入生成的 HTML，主页面再通过同源 `iframe` 里的 `window.TravelJournal` 读取手账，由 [转换模块](src/modules/travel/bridge.js) 将记录纳入年度九图。运行主站时无需单独部署 `Travel.html` 或启动包内的 Node 服务。包内的 Node 服务用于可选的手账同步，第三方地图、影像与代码署名也保存在交接包中。
 
 v1.0 日期限定为 2026 年。使用「添加足迹」新建个人手账，五条内置样例的 ID 始终排除。九图优先使用手账封面，其次取页内首张本地照片。建议固定使用同一浏览器、地址和端口预览。
 
